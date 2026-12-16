@@ -1,0 +1,68 @@
+.tfs-map-wrapper {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 18px;
+}
+
+.tfs-delivery-map {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 260px;
+  border: 1px solid #47826655;
+  border-radius: 18px;
+  background: #e6efe8;
+  color: #205040;
+}
+
+.tfs-map-empty {
+  position: absolute;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  text-align: center;
+  background: #e6efe8;
+}
+
+.tfs-map-empty[hidden], .tfs-delivery-map [hidden] {
+  display: none;
+}
+
+.tfs-map-center {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  background: white;
+  color: #17362e;
+  font: 23px system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.tfs-map-marker span {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 2px 5px #0006;
+  font-size: 23px;
+}
+
+.tfs-map-tile-notice {
+  position: absolute;
+  right: 6px;
+  bottom: 23px;
+  left: 6px;
+  z-index: 1000;
+  width: fit-content;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: #fffffff2;
+  color: #243a30;
+  font-size: 11px;
+}

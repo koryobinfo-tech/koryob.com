@@ -1,0 +1,92 @@
+name: Phase 3 order integration checks
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'admin.html'
+      - 'admin-order-alerts*'
+      - 'admin-promo-ui.js'
+      - 'admin-kitchen.js'
+      - 'promo-codes.js'
+      - 'service-policy.js'
+      - 'guest-orders.js'
+      - 'tests/service-policy.cjs'
+      - 'tests/promo-codes.cjs'
+      - 'tests/guest-orders.cjs'
+      - 'order-lifecycle.js'
+      - 'tests/order-lifecycle.cjs'
+      - 'courier-system.js'
+      - 'mobile-delivery.js'
+      - 'mobile-auth.js'
+      - 'customer-order-qr.js'
+      - 'tests/mobile-cancellation.cjs'
+      - 'tests/customer-qr.cjs'
+      - 'courier-app/**'
+      - 'admin-couriers.js'
+      - 'admin-analytics-core.js'
+      - 'admin-dashboard.js'
+      - 'tests/courier-integration.cjs'
+      - 'tests/phase3-order-journey.cjs'
+      - 'scripts/verify-phase3.cjs'
+      - 'cash-reconciliation.js'
+      - 'admin-cash-ui.js'
+      - 'tests/cash-reconciliation.cjs'
+      - 'tests/admin-analytics.cjs'
+      - 'server.js'
+      - 'capacitor-app/src/**'
+      - 'tests/admin-order-alerts.cjs'
+      - 'tests/admin-desktop-alerts.cjs'
+      - 'admin-order-alerts.css'
+      - 'admin-two-factor.js'
+      - 'admin-session-store.js'
+      - 'tests/admin-session-store.cjs'
+      - 'admin-two-factor-ui.js'
+      - 'scripts/backup-db.cjs'
+      - 'scripts/check-mobile-secrets.cjs'
+      - 'tests/admin-two-factor.cjs'
+      - 'tests/admin-two-factor-http.cjs'
+      - 'tests/backup-db.cjs'
+      - 'tests/mobile-secret-check.cjs'
+      - '.env.example'
+      - 'SECURITY.md'
+      - 'package.json'
+      - '.github/workflows/phase3-orders.yml'
+  workflow_dispatch:
+
+# Only the latest push needs the full security suite.
+concurrency:
+  group: burger-phase3-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: node --check admin-order-alerts-core.js && node --check admin-order-alerts.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: capacitor-app/package-lock.json
+      - run: npm ci
+        working-directory: capacitor-app
+      - run: npm run build
+        working-directory: capacitor-app
+      - run: npm run security:mobile
+      - name: Install courier app dependencies
+        working-directory: courier-app
+        run: npm install --no-audit --no-fund
+      - name: Verify courier app source and build
+        working-directory: courier-app
+        run: |
+          npm run check
+          npm run build
+      - run: npm run security:mobile

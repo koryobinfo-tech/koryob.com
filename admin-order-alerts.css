@@ -1,0 +1,48 @@
+/* BURGER admin order alerts — scoped; existing admin design stays unchanged. */
+.burger-alerts { position:relative; flex-shrink:0; }
+.burger-alert-toggle {
+  min-width:46px; min-height:43px; display:flex; align-items:center; justify-content:center;
+  gap:6px; padding:7px 10px; border:1px solid rgba(251,191,36,.35);
+  border-radius:12px; background:rgba(245,158,11,.10); color:#fde68a; font-size:20px;
+}
+.burger-alert-count {
+  color:#101827; background:#fbbf24; border-radius:99px; font-size:11px;
+  font-weight:800; min-width:20px; padding:2px 5px;
+}
+.burger-alert-count[hidden], .burger-alert-panel[hidden] { display:none!important; }
+.burger-alert-panel {
+  position:absolute; z-index:80; top:calc(100% + 10px); right:0; width:min(355px,92vw);
+  border:1px solid #334155; border-radius:18px; background:#111827;
+  box-shadow:0 24px 70px #020617d9; overflow:hidden; color:#f8fafc;
+}
+.burger-alert-panel header {
+  padding:16px; display:flex; align-items:flex-start; flex-direction:column; gap:5px;
+  border-bottom:1px solid #334155;
+}
+.burger-alert-panel header strong { font-size:14px; }
+.burger-alert-panel header small { font-size:11px; color:#fbbf24; }
+.burger-alert-list { max-height:300px; overflow:auto; }
+.burger-alert-empty { padding:16px; font-size:12px; line-height:1.7; color:#94a3b8; }
+.burger-alert-row {
+  display:flex; flex-direction:column; width:100%; padding:14px 16px; gap:5px;
+  text-align:left; border:0; border-bottom:1px solid #334155;
+  background:transparent; color:#fef3c7;
+}
+.burger-alert-row:hover,.burger-alert-row:focus-visible { background:#263548; }
+.burger-alert-row strong { font-size:13px; }
+.burger-alert-row small { color:#94a3b8; font-size:11px; }
+.burger-alert-panel footer { display:flex; justify-content:space-between; gap:8px; padding:12px; }
+.burger-alert-panel footer button {
+  border:1px solid #475569; border-radius:10px; padding:8px 10px;
+  background:#1e293b; font-size:11px; color:#f8fafc;
+}
+.burger-alert-panel footer button:hover { border-color:#fbbf24; }
+@media(max-width:600px) {
+  .burger-alert-panel { right:-45px; width:min(320px,92vw); }
+}
+
+/* Three controls: sound, system notifications and read state. */
+.burger-alert-panel footer { flex-wrap:wrap; }
+.burger-alert-panel footer button { flex:1 1 auto; }
+.burger-alert-panel footer .burger-alert-desktop { flex-basis:100%; order:2; }
+.burger-alert-panel footer button:disabled { opacity:.58; cursor:not-allowed; }

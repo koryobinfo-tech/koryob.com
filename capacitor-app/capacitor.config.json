@@ -1,0 +1,14 @@
+{
+  "appId": "tj.burger.delivery",
+  "appName": "TFS",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false,
+    "minWebViewVersion": 80,
+    "appendUserAgent": "TFSCustomer/1.1 (+https://github.com/jumaxonsaidov4-collab/burger-app)"
+  }
+}

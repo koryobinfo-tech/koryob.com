@@ -1,0 +1,49 @@
+/* Панель переписки и её состояние в боковой навигации. */
+#support-notice {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 55;
+    max-width: calc(100vw - 36px);
+    border: 1px solid #dc7183;
+    border-radius: 12px;
+    background: #491222;
+    padding: 10px;
+    box-shadow: 0 12px 35px #0008;
+}
+#support-badge { border-radius: 11px; background: #9b2638; color: white; padding: 1px 7px; }
+.support-layout { display: grid; grid-template-columns: minmax(165px, 1fr) minmax(0, 2fr); gap: 20px; }
+#support-threads { display: grid; gap: 5px; max-height: 45vh; overflow: auto; }
+#support-threads button { min-width: 0; text-align: left; overflow-wrap: anywhere; }
+#support-threads button[aria-pressed="true"] { background: #6e2032; border-color: #da667a; }
+#chat-section button, #support-notice button {
+    padding: 7px 12px;
+    border: 1px solid #ffffff36;
+    border-radius: 9px;
+}
+#chat-section button:disabled { opacity: .5; cursor: default; }
+#support-history { min-height: 180px; max-height: 48vh; overflow: auto; padding: 10px 2px; }
+.support-message {
+    margin: 7px 10% 7px 0;
+    border-radius: 12px;
+    background: #202b43;
+    color: #f8fafc;
+    padding: 10px 13px;
+    overflow-wrap: anywhere;
+}
+.support-message.own { margin: 7px 0 7px 10%; background: #6e2032; }
+.support-message small { color: #f1cdd4; }
+.support-message p { white-space: pre-wrap; }
+.support-message img { max-height: 300px; margin-top: 6px; border-radius: 10px; object-fit: contain; }
+#support-form { margin-top: 10px; }
+#support-message { display: block; width: 100%; background: #0f172a; padding: 8px; border-radius: 9px; }
+#support-form label { display: block; padding: 5px 0; }
+#support-photo { max-width: 100%; }
+#support-error { color: #fda4af; }
+@media (max-width: 720px) {
+    .support-layout { grid-template-columns: minmax(0, 1fr); }
+    #support-threads { max-height: 22vh; }
+}
+
+.support-receipt { display: block; }
+#support-preview { max-width: 95%; max-height: 140px; object-fit: contain; margin-block: 8px; border-radius: 8px; }

@@ -1,0 +1,45 @@
+# BURGER - FREE Render trial (NOT always-on production hosting).
+# This uses Render Free web service and Free PostgreSQL; no persistent disk.
+# Free web sleeps after 15 minutes of inactivity.
+# Free Render PostgreSQL EXPIRES after 30 days, and has NO backups.
+# Use only with disposable test data. Do not use for real customer orders.
+# Do not enable paid upgrades without approval.
+#
+# Existing local burger.db, orders, users, passwords and media are NOT migrated.
+
+databases:
+  - name: burger-free-db
+    region: frankfurt
+    plan: free
+    postgresMajorVersion: "17"
+    databaseName: burger
+    user: burger
+    ipAllowList: []
+
+services:
+  - type: web
+    name: burger-free-api
+    runtime: docker
+    region: frankfurt
+    plan: free
+    branch: main
+    numInstances: 1
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeployTrigger: commit
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "5001"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: burger-free-db
+          property: connectionString
+      - key: PG_SSL
+        value: "false"
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: PAYMENT_ENV
+        value: sandbox

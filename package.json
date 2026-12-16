@@ -1,19 +1,21 @@
 {
-  "name": "viraforge-ai-video",
-  "version": "1.0.0",
-  "private": true,
-  "description": "ViraForge AI video SaaS development MVP",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js",
-    "check": "node --check server.js && node --check lib/storage.js && node --check lib/purchases.js && node --check lib/auth.js && node --check lib/jobs.js && node --check lib/provider.js && node --check lib/models.js && node --check lib/image-generator.js && node --check public/app.js && node --check public/admin.js",
-    "test": "node --test test/*.test.js",
-    "admin": "node scripts/promote-admin.js"
+    "dev": "node server.js",
+    "test": "node tests/guest-pricing.cjs && node tests/promo-codes.cjs && node tests/service-policy.cjs && node tests/guest-orders.cjs && node tests/payment-webhook-sqlite.cjs && node tests/mobile-auth.cjs && node tests/migration-dry-run.cjs && node tests/admin-analytics.cjs && node tests/admin-order-alerts.cjs && node tests/admin-desktop-alerts.cjs && node tests/order-lifecycle.cjs && node tests/phase3-order-journey.cjs && node tests/cash-reconciliation.cjs && node tests/admin-background.cjs && node tests/customer-qr.cjs && node tests/mobile-cancellation.cjs && node --check capacitor-app/src/main.js && node --check capacitor-app/src/api.js && node tests/courier-integration.cjs && node --check courier-app/src/main.js && node --check courier-app/src/api.js && node --check admin-promo-ui.js && node --check admin-kitchen.js && node --check service-policy.js && node --check promo-codes.js && node tests/admin-two-factor.cjs && node tests/admin-session-store.cjs && node tests/backup-db.cjs && node tests/mobile-secret-check.cjs && node --check admin-two-factor-ui.js && node --check admin-two-factor.js && node --check scripts/backup-db.cjs && node tests/admin-two-factor-http.cjs && node tests/support-chat.cjs && node tests/chat-push.cjs && node tests/desktop-navigation.cjs && node tests/product-media.cjs",
+    "test:guest:postgres": "node tests/guest-orders.cjs",
+    "backup:encrypted": "node scripts/backup-db.cjs create",
+    "security:mobile": "node scripts/check-mobile-secrets.cjs --dist"
   },
-  "optionalDependencies": {
-    "@fal-ai/client": "^1.10.1"
-  },
-  "engines": {
-    "node": ">=22.13.0"
+  "dependencies": {
+    "body-parser": "^2.4.0",
+    "cors": "^2.8.6",
+    "dotenv": "^16.4.5",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.7.0",
+    "google-auth-library": "^11.3.4",
+    "helmet": "^8.3.0",
+    "multer": "^2.5.0",
+    "pg": "^8.23.0"
   }
 }

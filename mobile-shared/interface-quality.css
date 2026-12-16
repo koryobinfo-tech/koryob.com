@@ -1,0 +1,26 @@
+.interface-quality {
+  display: grid;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.interface-quality select {
+  width: 100%;
+  border: 1px solid #ffffff4d;
+  border-radius: 11px;
+  padding: 10px 12px;
+  background: #232026;
+  color: #fff5ee;
+  font: inherit;
+}
+
+:root[data-interface-quality="light"] *,
+:root[data-interface-quality="light"] *::before,
+:root[data-interface-quality="light"] *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

@@ -1,0 +1,14 @@
+{
+  "appId": "tj.burger.courier",
+  "appName": "TFS Courier",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false,
+    "minWebViewVersion": 80,
+    "appendUserAgent": "TFSDelivery/1.1 (+https://github.com/jumaxonsaidov4-collab/burger-app)"
+  }
+}

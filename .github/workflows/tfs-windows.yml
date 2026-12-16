@@ -1,0 +1,74 @@
+name: TFS Windows Desktop
+on:
+  push:
+    branches:
+      - 'feature/tfs-windows-desktop*'
+      - 'feature/tfs-premium-modernization'
+      - main
+    paths:
+      - 'desktop-tfs/**'
+      - 'branding/tfs-customer.webp'
+      - 'scripts/icon-requirements.txt'
+      - '.github/workflows/tfs-windows.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: desktop-tfs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare app icon
+        run: |
+          python -m pip install --disable-pip-version-check -r ../scripts/icon-requirements.txt
+          python generate_assets.py
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Validate scripts
+        run: |
+          node --check main.cjs
+          node --check navigation.cjs
+          node ../tests/desktop-navigation.cjs
+          node --check preload.cjs
+          node --check offline.js
+      - name: Build installer and portable EXE
+        run: npm run dist:win
+      - name: Verify both Windows executables and record checksums
+        shell: pwsh
+        run: |
+          $files = @()
+          foreach ($flavor in @('Setup', 'Portable')) {
+            $executables = @(Get-ChildItem "./dist/TFS-Manager-$flavor-*-x64.exe")
+            if ($executables.Count -ne 1) { throw "Expected one $flavor executable" }
+            $file = $executables[0]
+            $stream = [IO.File]::OpenRead($file.FullName)
+            try {
+              if ($stream.Length -lt 1MB -or $stream.ReadByte() -ne 77 -or $stream.ReadByte() -ne 90) {
+                throw "Invalid PE executable $($file.Name)"
+              }
+            } finally {
+              $stream.Dispose()
+            }
+            $files += $file
+          }
+          $files | ForEach-Object {
+            "$((Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
+          } | Set-Content ./dist/SHA256SUMS.txt -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TFS-Manager-Windows-x64
+          path: |
+            desktop-tfs/dist/*.exe
+            desktop-tfs/dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14

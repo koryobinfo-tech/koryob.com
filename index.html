@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="tg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="TFS — менюи тару тоза, аксияҳо ва хабарҳои тарабхона. Барои фармоиш барномаи мобилии TFS-ро истифода баред.">
+  <meta name="theme-color" content="#a50009">
+  <title>TFS — таъми дӯстдошта, зуд ва боэътимод</title>
+  <link rel="icon" href="/branding/tfs-customer.webp" type="image/webp">
+  <style>
+  :root{color-scheme:dark;--red:#e2171e;--dark:#150508;--card:#210b0f;--edge:#ffffff24;--white:#fff9f4;--muted:#d8b9b9;--gold:#ffe19d}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--dark);color:var(--white);font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;overflow-x:hidden}
+  body:before{content:"";position:fixed;z-index:-2;inset:0;background:radial-gradient(circle at 88% 0%,#950d17a8,transparent 35%),radial-gradient(circle at 0% 60%,#5d080c,transparent 38%);pointer-events:none}
+  a{color:inherit;text-decoration:none}button,input{font:inherit}button{cursor:pointer}img,video{max-width:100%}
+  .wrap{width:min(1150px,calc(100% - 40px));margin-inline:auto}
+  .announcement{text-align:center;background:linear-gradient(90deg,#7b050b,#db141d,#7b050b);color:#fff;padding:10px 15px;font-size:12px;font-weight:800;letter-spacing:.08em}
+  .nav{background:#170508d9;backdrop-filter:blur(18px);position:sticky;top:0;z-index:20;border-bottom:1px solid #ffffff19}
+  .nav-row{height:81px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .brand{display:flex;align-items:center;gap:11px;min-width:0}.brand-img{height:58px;width:58px;object-fit:cover;border-radius:15px;box-shadow:0 0 24px #d719305b}.brand b{display:block;font-size:23px;letter-spacing:-.08em;font-weight:1000;font-style:italic}.brand small{display:block;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.06em}
+  .nav-links{display:flex;gap:26px;color:#ffe9e5;font-size:13px;font-weight:800}.nav-links a:hover{color:#ffa5a5}
+  .mobile-label{background:#ffffff13;padding:11px 15px;border:1px solid #ffffff35;border-radius:12px;color:white;font-size:12px;font-weight:800}
+  .hero{padding:65px 0 48px;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:44px;min-height:485px}
+  .eyebrow{display:inline-flex;gap:8px;align-items:center;padding:9px 13px;background:#e8222924;color:#ffd0ca;border:1px solid #ff747658;border-radius:50px;font-weight:900;font-size:11px;letter-spacing:.07em}
+  h1{font-size:clamp(42px,6vw,83px);line-height:1.02;margin:21px 0 18px;font-style:italic;letter-spacing:-.07em}h1 em{color:#fb4148;font-style:inherit;text-shadow:0 4px 38px #fb414877}
+  .lead{font-size:clamp(15px,2vw,19px);color:#dcc4c0;line-height:1.7;max-width:480px}
+  .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin:29px 0}.btn{display:inline-flex;gap:8px;align-items:center;justify-content:center;padding:14px 21px;border:1px solid #f33d46;border-radius:15px;background:linear-gradient(130deg,#ed2f35,#a90812);color:white;font-weight:900;font-size:13px;box-shadow:0 8px 35px #e21a2940}.btn.alt{background:transparent;border-color:#ffffff40;color:white;box-shadow:none}
+  .hero-visual{position:relative;aspect-ratio:1;display:grid;place-items:center}
+  .hero-visual:before{content:"";position:absolute;inset:8%;border:1px solid #ed3c50b0;border-radius:50%;box-shadow:0 0 100px #d7182857,inset 0 0 90px #9a000e50}
+  .hero-logo{width:min(380px,90%);aspect-ratio:1;object-fit:contain;border-radius:28%;filter:drop-shadow(0 20px 35px #000a);position:relative}
+  .hero-stamp{position:absolute;bottom:1%;right:0%;background:#fff9ee;color:#9b0511;border-radius:17px;padding:10px 15px;font-weight:950;transform:rotate(-5deg);box-shadow:0 8px 26px #0007;font-size:12px}
+  .section{padding:48px 0}.section h2{font-size:clamp(27px,3vw,42px);letter-spacing:-.045em;margin:0}.section-head{display:flex;gap:12px;align-items:end;justify-content:space-between;flex-wrap:wrap;margin-bottom:22px}.section-head p{color:#cbb0aa;font-size:13px;line-height:1.5}
+  .promo-panel{display:none;background:linear-gradient(110deg,#a60915,#3a0b12 70%);border:1px solid #f8535977;border-radius:23px;padding:25px;box-shadow:0 18px 35px #0004;margin:12px 0 23px}.promo-panel.active{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}.promo-panel b{font-size:24px}.promo-panel p{color:#fff0f0;max-width:620px;line-height:1.6;margin:7px 0 0}.promo-percent{font-size:32px;font-weight:1000;color:#fff5a1}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 23px}.filter{background:#ffffff12;border:1px solid #ffffff24;padding:10px 15px;border-radius:11px;color:white;font-size:12px;font-weight:850}.filter.active{background:var(--red);border-color:var(--red)}
+  .catalog{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.product{background:linear-gradient(150deg,#301017,#200b0f);border-radius:21px;border:1px solid #ffffff1a;overflow:hidden;transition:transform .2s}.product:hover{transform:translateY(-4px);border-color:#f23a4988}
+  .product-picture{height:180px;background:#401118;position:relative;overflow:hidden}.product-picture img{height:100%;width:100%;object-fit:cover}.image-fallback{display:grid;place-items:center;background:linear-gradient(130deg,#7a0b16,#21060a);height:100%;font-size:49px}
+  .product-tag{position:absolute;top:10px;left:10px;z-index:1;background:#e02537;color:#fff;font-weight:900;font-size:10px;border-radius:9px;padding:6px 9px}.product-body{padding:14px}.product-body h3{font-size:15px;margin:0 0 5px;line-height:1.4}.product-body p{font-size:12px;color:#bda4a0;line-height:1.6;min-height:38px;margin:0}.product-foot{display:flex;align-items:center;justify-content:space-between;margin-top:13px}.product-foot strong{color:#ffe1a2;font-size:16px}.product-foot small{font-size:11px;color:#cfb5b1}
+  .ads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.ad{background:#230d11;border:1px solid #ffffff26;border-radius:22px;overflow:hidden}.ad-media{height:220px;overflow:hidden;background:#4a0c12}.ad-media img,.ad-media video{width:100%;height:100%;object-fit:cover}.ad-body{padding:17px}.ad-body h3{margin:0;font-size:18px}.ad-body p{margin:8px 0 16px;color:#d2b2b1;font-size:13px;line-height:1.6}.ad-body a{font-size:12px;font-weight:900;color:#ffc4c5;text-decoration:underline;text-underline-offset:4px}
+  .empty{border:1px dashed #ffffff44;padding:35px 20px;border-radius:18px;color:#c8abaa;text-align:center;grid-column:1/-1}.contacts{display:flex;gap:12px;flex-wrap:wrap}.contacts a{border:1px solid #ffffff40;padding:12px 15px;border-radius:11px;color:white;font-weight:850;font-size:12px}.contacts a:hover{background:#ffffff18}
+  .foot{padding:30px 0 45px;border-top:1px solid #ffffff23;color:#bca8a8;text-align:center;font-size:12px;line-height:1.7}
+  @media(max-width:820px){.hero{grid-template-columns:1fr;gap:12px;padding-top:38px}.hero-visual{height:270px;aspect-ratio:auto}.hero-visual:before{inset:auto;width:240px;height:240px}.hero-logo{width:220px}.catalog{grid-template-columns:repeat(2,minmax(0,1fr))}.nav-links{display:none}.hero-stamp{right:10%;bottom:3%}.ads{grid-template-columns:1fr}}
+  @media(max-width:500px){.wrap{width:calc(100% - 26px)}.nav-row{height:71px}.brand-img{width:49px;height:49px}.brand b{font-size:20px}.mobile-label{padding:9px;font-size:10px}.hero{padding-top:29px}.hero-visual{height:215px}.hero-visual:before{width:185px;height:185px}.hero-logo{width:180px}.hero-stamp{font-size:9px;right:0}.section{padding:32px 0}.catalog{gap:11px}.product-picture{height:132px}.product-body{padding:11px}.product-body h3{font-size:13px}.product-body p{font-size:11px}.ad-media{height:180px}}
+  </style>
+  <script src="/showcase.js" defer></script>
+</head>
+<body>
+  <div class="announcement">TFS • ЗУД ВА БОЭЪТИМОД • МЕНЮИ РАСМӢ</div>
+  <header class="nav"><div class="wrap nav-row">
+    <a class="brand" href="#top" aria-label="TFS — саҳифаи асосӣ">
+      <img class="brand-img" src="/branding/tfs-customer.webp" alt="TFS" onerror="this.style.display='none'">
+      <span><b>TFS</b><small>Зуд ва боэътимод</small></span>
+    </a>
+    <nav class="nav-links"><a href="#products">Меню</a><a href="#promotions">Аксияҳо</a><a href="#advertisements">Рекламаҳо</a><a href="#contacts">Тамос</a></nav>
+    <a class="mobile-label" href="#products">Менюро дидан</a>
+  </div></header>
+  <main id="top">
+    <div class="wrap hero">
+      <div><span class="eyebrow">✦ ТАЪМИ БЕҲТАРИН • TFS</span>
+        <h1>Ҳар лаҳза <em>болаззат!</em></h1>
+        <p class="lead">Менюи расмии TFS. Маҳсулоти нав, нархҳо, аксияҳо ва эълонҳои моро дар ҳамин саҳифа бубинед. Барои фармоиш аз барномаи Android-и TFS истифода баред.</p>
+        <div class="hero-actions"><a class="btn" href="#products">🍔 Намоиши меню</a><a class="btn alt" href="#promotions">🔥 Аксияҳо</a></div>
+        <small style="color:#d9aaaa">Ин сайт барои намоиши маҳсулот аст. Фармоиш дар сайт қабул намешавад.</small>
+      </div>
+      <div class="hero-visual"><img class="hero-logo" alt="Логотипи TFS" src="/branding/tfs-customer.webp" onerror="this.style.display='none'"><span class="hero-stamp">100% TFS</span></div>
+    </div>
+    <section id="promotions" class="wrap section" aria-label="Аксияҳо">
+      <div class="section-head"><div><h2>🔥 Аксияҳои мо</h2><p>Танзимот аз панели админи TFS нав карда мешавад.</p></div></div>
+      <div id="promotion" class="promo-panel" aria-live="polite"></div>
+      <p id="promotion-empty" style="color:#c7aaaa;font-size:13px">Ҳоло аксияи фаъол нест.</p>
+    </section>
+    <section id="products" class="wrap section">
+      <div class="section-head"><div><h2>Менюи TFS</h2><p>Ҳамаи маҳсулот ва нархҳо аз сервери ягонаи тарабхона.</p></div><small id="catalog-status" style="color:#ffd8cf">Бор шуда истодааст...</small></div>
+      <div id="categories" class="filters" aria-label="Категорияҳои маҳсулот"></div>
+      <div id="catalog" class="catalog" aria-live="polite"><div class="empty">Меню бор шуда истодааст…</div></div>
+    </section>
+    <section id="advertisements" class="wrap section">
+      <div class="section-head"><div><h2>Эълонҳо ва реклама</h2><p>Баннерҳо, суратҳо ва видеоҳои аз панели админ нашршуда.</p></div></div>
+      <div id="ads" class="ads"><div class="empty">Рекламаҳо санҷида мешаванд…</div></div>
+    </section>
+    <section id="contacts" class="wrap section"><div class="section-head"><div><h2>Мо дар тамосем</h2><p>Барои саволҳо ё маълумоти бештар ба саҳифаҳои расмӣ гузаред.</p></div></div><div id="contacts-list" class="contacts"></div></section>
+  </main>
+  <footer class="foot"><div class="wrap"><strong>TFS</strong> • Зуд ва боэътимод <span id="year"></span><p>Сомонаи иттилоотӣ. Ҳисоб, сабад ва пардохти онлайн дар ин ҷо нестанд.</p></div></footer>
+</body>
+</html>
