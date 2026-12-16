@@ -1,0 +1,19 @@
+{
+  "name": "viraforge-ai-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ViraForge AI video SaaS development MVP",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "check": "node --check server.js && node --check lib/storage.js && node --check lib/purchases.js && node --check lib/auth.js && node --check lib/jobs.js && node --check lib/provider.js && node --check lib/models.js && node --check lib/image-generator.js && node --check public/app.js && node --check public/admin.js",
+    "test": "node --test test/*.test.js",
+    "admin": "node scripts/promote-admin.js"
+  },
+  "optionalDependencies": {
+    "@fal-ai/client": "^1.10.1"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}
