@@ -1,0 +1,35 @@
+name: Phase 2 customer cancellation checks
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'mobile-delivery.js'
+      - 'server.js'
+      - 'capacitor-app/**'
+      - 'tests/mobile-cancellation.cjs'
+      - 'package.json'
+      - '.github/workflows/phase2-cancellation.yml'
+  workflow_dispatch:
+
+jobs:
+  cancellation-and-android-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: node tests/mobile-cancellation.cjs
+      - run: node --check mobile-delivery.js && node --check server.js && node --check capacitor-app/src/api.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: capacitor-app/package-lock.json
+      - run: npm ci
+        working-directory: capacitor-app
+      - run: npm run build
+        working-directory: capacitor-app

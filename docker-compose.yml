@@ -1,0 +1,52 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: burger-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: burger
+      POSTGRES_USER: burger
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+  app:
+    build: .
+    container_name: burger-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: "5001"
+      NODE_ENV: ${NODE_ENV:-development}
+      DATABASE_URL: "postgres://burger:${POSTGRES_PASSWORD}@postgres:5432/burger"
+      PG_SSL: ${PG_SSL:-false}
+      ALLOWED_ORIGIN: ${ALLOWED_ORIGIN:?ALLOWED_ORIGIN is required}
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-0}
+      PAYMENT_ENV: ${PAYMENT_ENV:-sandbox}
+      SMARTPAY_BASE_URL: ${SMARTPAY_BASE_URL:-}
+      SMARTPAY_API_KEY: ${SMARTPAY_API_KEY:-}
+      SMARTPAY_WEBHOOK_SECRET: ${SMARTPAY_WEBHOOK_SECRET:-}
+      ADVERTISEMENT_MEDIA_DIR: /app/uploads/advertisements
+    ports:
+      - "5001:5001"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5001/health').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    volumes:
+      - advertisement_media:/app/uploads/advertisements
+
+volumes:
+  postgres_data:
+  advertisement_media:

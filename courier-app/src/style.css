@@ -1,0 +1,104 @@
+/* Кабинет курьера. Ключевые действия доступны с главной и из карточки заказа. */
+#app { width: min(100%, 650px); margin: auto; min-height: 100vh; min-height: 100dvh; }
+.header { position: sticky; z-index: 10; top: 0; display: flex; justify-content: space-between; align-items: center;
+  gap: 10px; padding: calc(9px + env(safe-area-inset-top)) 16px 9px; background: var(--card); border-bottom: 1px solid var(--line); }
+.brand, .login-logo, .head-side { display: flex; align-items: center; gap: 8px; }
+.brand strong, .login-logo b { display: block; color: var(--red); font-size: 23px; line-height: 1; letter-spacing: -.05em; }
+.brand small, .login-logo small { font-size: .65rem; font-weight: 750; letter-spacing: .06em; color: var(--muted); }
+.tfs-courier-logo { display: block; width: 44px; height: 44px; object-fit: cover; border-radius: 12px; }
+.head-side { color: var(--muted); font-size: .81rem; min-width: 0; }
+.online-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--good); }
+.online-dot.disconnected { background: var(--red); }
+.app-main { padding: 0 15px calc(95px + env(safe-area-inset-bottom)); }
+.page { padding: 19px 0 12px; }
+.welcome, .section-row, .job-top, .job-footer, .back-row { display: flex; align-items: center; justify-content: space-between; gap: 7px; }
+.welcome { margin-bottom: 12px; }
+.welcome p, .detail-title p, .muted, .payment-note, .guide-line { color: var(--muted); font-size: .86rem; }
+.welcome p, .detail-title p { margin-top: 5px; }
+.eyebrow, .card-label, .job-number { color: var(--red-deep); font-size: .75rem; font-weight: 750; }
+.section-row { margin: 17px 0 8px; }
+.section-row h2 { font-size: 1.04rem; }
+.count, .status { flex: none; padding: 5px 8px; border-radius: 12px; background: var(--red-soft); color: var(--red-deep); font-size: .75rem; font-weight: 750; }
+.status.complete { background: var(--good-soft); color: var(--good); }
+.status.cancel { background: var(--sand); color: #6c4b41; }
+.status.transit { background: #fff1d7; color: #704606; }
+.btn.icon-btn { width: 48px; padding: 0; }
+.btn.text-btn { border: 0; padding-inline: 4px; background: transparent; color: var(--red-deep); }
+.btn.logout-btn { color: var(--red-deep); background: var(--red-soft); }
+.btn.wide { margin-top: 10px; }
+.ready-switch, .detail-card, .job-card, .scan-card, .scan-hero, .account-hero, .availability-choice, .empty {
+  padding: 14px; margin: 9px 0; border: 1px solid var(--line); border-radius: var(--radius);
+  color: var(--ink); background: var(--card); box-shadow: var(--shadow);
+}
+.ready-switch, .ready-switch > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: 9px; }
+.ready-switch h2, .active-job h2 { font-size: 1.08rem; }
+.ready-switch .tfs-icon, .detail-address .tfs-icon { color: var(--red); }
+.ready-switch small { color: var(--muted); }
+.ready-switch .state { min-height: 44px; padding: 6px 10px; border: 0; border-radius: 12px; background: var(--red-soft); color: var(--red-deep); font-weight: 750; }
+.ready-switch .state.free { background: var(--good-soft); color: var(--good); }
+.active-job, .details-page { min-width: 0; }
+.detail-address { margin-top: 10px; font-size: .9rem; }
+.detail-address .tfs-icon { width: 19px; }
+.quick-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin: 10px 0; }
+.quick-actions .btn { flex: 1 1 120px; }
+.detail-title { margin-top: 12px; }
+.courier-map-status { margin: 9px 0 5px; color: var(--muted); font-size: .8rem; }
+[data-courier-map]:not(.leaflet-container) { display: grid; place-items: center; padding: 14px; text-align: center; }
+.gps-widget { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  margin-top: 10px; padding: 9px; border: 1px solid var(--line); border-radius: 13px; background: var(--paper); }
+.gps-widget strong { color: var(--red-deep); font-size: .84rem; }
+.gps-widget strong .tfs-icon { width: 16px; }
+.gps-widget p, .job-body p { color: var(--muted); font-size: .8rem; }
+.job-card { display: block; width: 100%; text-align: left; }
+.job-body { display: flex; align-items: center; gap: 9px; margin: 11px 0; }
+.job-icon, .avatar { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border-radius: 12px; color: var(--red-deep); background: var(--red-soft); }
+.job-footer { border-top: 1px solid var(--line); padding-top: 7px; font-size: .85rem; }
+.job-footer b, .job-arrow, .detail-total strong { color: var(--red-deep); }
+.job-attention, .customer-note, .waiting, .done-notice { margin-top: 9px; padding: 9px; border-radius: 11px; background: var(--sand); font-size: .82rem; }
+.done-notice { background: var(--good-soft); color: var(--good); }
+.detail-product, .detail-total { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); padding: 9px 0; }
+.detail-total { border: 0; }
+.card-label { margin-bottom: 6px; }
+.timeline { display: flex; gap: 8px; margin: 12px 0; }
+.progress-step { display: grid; flex: 1; justify-items: center; gap: 3px; text-align: center; color: var(--muted); }
+.progress-step span { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 12px; background: var(--sand); font-weight: 750; }
+.progress-step.completed span { background: var(--good-soft); color: var(--good); }
+.progress-step .tfs-icon { width: 16px; }
+.bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); z-index: 20;
+  width: min(100%, 650px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
+  background: var(--card); border-top: 1px solid var(--line); box-shadow: 0 -5px 20px #45221d0a;
+  padding: 6px 7px calc(6px + env(safe-area-inset-bottom)); }
+.bottom-nav button { min-height: 52px; min-width: 0; display: grid; justify-items: center; place-content: center; gap: 2px;
+  border: 0; border-radius: 13px; background: transparent; color: #655f5c; }
+.bottom-nav small { font-size: .72rem; font-weight: 700; }
+.bottom-nav .active { color: var(--red-deep); background: var(--red-soft); }
+.empty, .account-hero, .availability-choice, .scan-hero { text-align: center; }
+.empty { display: grid; justify-items: center; gap: 5px; padding: 25px 12px; }
+.empty .tfs-icon, .availability-choice > .tfs-icon { color: var(--red); width: 33px; height: 33px; }
+.empty p, .availability-choice p, .scan-card p, .scan-hero p { color: var(--muted); font-size: .85rem; margin: 6px 0; }
+.avatar { width: 56px; height: 56px; margin: 0 auto 7px; font-size: 1.6rem; font-weight: 800; }
+.account-hero p { margin: 5px 0; color: var(--muted); }
+.guide-line { margin: 7px 0; }
+.loading { min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 9px; color: var(--red-deep); }
+.spinner { width: 32px; height: 32px; border: 3px solid var(--red-soft); border-top-color: var(--red); border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.login-shell { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: calc(15px + env(safe-area-inset-top)) 13px 15px; }
+.login-panel { width: min(100%, 420px); border: 1px solid var(--line); border-radius: 20px; background: var(--card); box-shadow: var(--shadow); padding: 17px; }
+.login-hero { padding: 15px; border-radius: 16px; margin: 14px 0; background: linear-gradient(145deg, var(--red), var(--red-deep)); color: white; }
+.login-hero .eyebrow { color: #ffe1a7; }
+.login-hero h1 { margin: 5px 0; }
+.login-hero p, .footnote { font-size: .84rem; }
+.footnote { color: var(--muted); margin-top: 10px; }
+.login-form { display: grid; gap: 10px; }
+.login-form label, .scan-select label { display: grid; gap: 4px; font-weight: 700; font-size: .87rem; }
+.login-form input, .scan-select select { width: 100%; }
+.scan-select { margin: 12px 0; }
+.scan-corners { display: grid; place-items: center; min-height: 135px; width: min(100%, 175px); margin: 0 auto 8px; border: 1px dashed var(--red);
+  color: var(--red-deep); background: var(--red-soft); border-radius: 16px; }
+.scan-corners .tfs-icon { width: 55px; height: 55px; }
+.manual-code, .choice-buttons { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+.manual-code input { flex: 1 1 125px; min-width: 0; letter-spacing: .1em; font-weight: 750; }
+.manual-code button, .choice-buttons button { flex: 1 1 92px; }
+.scan-success, .notice { padding: 10px; border-radius: 13px; background: var(--good-soft); color: var(--good); margin: 8px 0; font-size: .85rem; }
+.notice.danger, .network-status { background: var(--red-soft); color: var(--red-deep); }
+.network-status { margin: 7px 15px; padding: 8px; border-radius: 12px; font-size: .82rem; }

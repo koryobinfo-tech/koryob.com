@@ -1,0 +1,114 @@
+name: TFS Courier Android debug APK
+# Rebuild latest courier app after server-side API authorization and privacy updates.
+
+on:
+  push:
+    branches: [main, feat/burger-delivery-courier-release, feature/tfs-premium-modernization]
+    paths:
+      - 'courier-app/**'
+      - 'mobile-shared/**'
+      - 'scripts/generate-tfs-icons.py'
+      - 'courier-system.js'
+      - 'customer-order-qr.js'
+      - '.github/workflows/courier-apk.yml'
+  pull_request:
+    paths:
+      - 'courier-app/**'
+      - 'mobile-shared/**'
+      - 'scripts/generate-tfs-icons.py'
+      - 'courier-system.js'
+      - 'customer-order-qr.js'
+      - '.github/workflows/courier-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  courier-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            courier-app/package-lock.json
+      - name: Set up Java for Android Gradle
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      # Ubuntu GitHub-hosted runner already contains the Android SDK.
+      # android-actions/setup-android@v3 calls the removed "sdkmanager tools"
+      # package and now fails before any Gradle build can start.
+      - name: Verify preinstalled Android SDK
+        run: |
+          test -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "Android SDK: ${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          java -version
+      - name: Verify backend order and API security
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+
+      - name: Install courier npm dependencies
+        working-directory: courier-app
+        run: npm ci --no-audit --no-fund
+      - name: Check and build courier web bundle
+        working-directory: courier-app
+        run: |
+          npm run check
+          npm run build
+      - name: Check generated mobile bundle for embedded secrets
+        run: node scripts/check-mobile-secrets.cjs --dist
+      - name: Generate native Android project
+        working-directory: courier-app
+        run: |
+          npx cap add android
+          node scripts/configure-android.mjs
+          npx cap sync android
+      - name: Prepare Python for Android launcher icon
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: scripts/icon-requirements.txt
+
+      - name: Generate branded Android launcher
+        run: |
+          python -m pip install -r scripts/icon-requirements.txt
+          python scripts/generate-tfs-icons.py courier
+
+      - name: Build debug APK
+        working-directory: courier-app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace --console=plain
+      - name: Verify APK signature and record checksum
+        working-directory: courier-app/android/app/build/outputs/apk/debug
+        run: |
+          test -s app-debug.apk
+          sdk_root="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          apksigner_path="$(find "$sdk_root/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+          test -n "$apksigner_path"
+          "$apksigner_path" verify --verbose --print-certs app-debug.apk
+          badging="$("$(dirname "$apksigner_path")/aapt" dump badging app-debug.apk)"
+          [[ "$badging" == *"name='tj.burger.courier' versionCode='3' versionName='1.2.0'"* ]]
+          [[ "$badging" == *"sdkVersion:'24'"* ]]
+          [[ "$badging" == *"targetSdkVersion:'36'"* ]]
+          [[ "$badging" == *"android.permission.FOREGROUND_SERVICE_LOCATION"* ]]
+          sha256sum app-debug.apk > app-debug.apk.sha256
+      - name: Upload BURGER Courier APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: tfs-courier-debug-apk
+          path: |
+            courier-app/android/app/build/outputs/apk/debug/app-debug.apk
+            courier-app/android/app/build/outputs/apk/debug/app-debug.apk.sha256
+          if-no-files-found: error
+          retention-days: 30

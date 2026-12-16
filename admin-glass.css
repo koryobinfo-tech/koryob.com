@@ -1,0 +1,278 @@
+/* BURGER • Glassmorphism Admin — frosted panels on customizable background. */
+:root{
+  --admin-overlay:0;
+  --admin-blur:0px;
+  --admin-fit:cover;
+  --admin-bg-scale:1;
+  --glass-bg:rgba(14,26,36,.46);
+  --glass-strong:rgba(12,23,33,.61);
+  --glass-border:rgba(255,255,255,.20);
+  --glass-text:#f4f7fc;
+  --glass-muted:#c4d1dc;
+  --glass-accent:#f4bb88;
+}
+body{background:#091524!important;color:var(--glass-text)!important}
+body::before,body::after{display:none!important}
+#admin-background-layer{
+  position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none;
+  background:radial-gradient(circle at 22% 22%,#376175 0%,transparent 42%),
+    radial-gradient(circle at 88% 72%,#5b344c 0%,transparent 50%),
+    linear-gradient(135deg,#0e2430,#1b2a32 58%,#28263b);
+}
+#admin-background-layer img,#admin-background-layer video{
+  display:block;position:absolute;inset:0;width:100%;height:100%;
+  object-fit:var(--admin-fit,cover);object-position:center;
+  filter:blur(var(--admin-blur,0px));transform:scale(var(--admin-bg-scale,1));opacity:1;
+  image-rendering:auto;transition:filter .18s ease
+}
+#admin-background-shade{
+  position:absolute;inset:0;
+  background:rgba(4,12,23,var(--admin-overlay,0));
+  transition:background .18s ease;
+}
+#admin-shell,#admin-login{position:relative;z-index:2}
+#admin-login{min-height:calc(100vh - 48px)}
+#admin-shell:not(.hidden){display:grid!important}
+.admin-shell .admin-header,.admin-shell .admin-section:not(.hidden),
+.admin-shell>.dashboard-section:not(.hidden),.ba-panel,.ba-kpi,
+#admin-login-form,#admin-credentials-form,#edit-product-modal .admin-glass{
+  background:var(--glass-bg)!important;
+  border:1px solid var(--glass-border)!important;
+  /* Keep the video/photo sharp behind transparent glass. Only the separate
+     user-controlled --admin-blur applies to the actual full-screen media. */
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 20px 50px rgba(0,7,21,.20)!important;
+  color:var(--glass-text)!important;
+}
+#admin-navigation{
+  background:rgba(12,24,34,.47)!important;
+  border:1px solid rgba(255,255,255,.19)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  box-shadow:0 14px 36px rgba(0,0,0,.21)!important
+}
+.admin-shell .admin-header h1,.admin-shell .admin-header h1>span,
+.admin-shell .admin-section h2,.admin-shell .admin-section h3,
+.admin-shell .admin-section .text-white,.admin-shell .admin-section .text-slate-100,
+.admin-shell .admin-section .text-slate-200,.admin-shell .admin-section .text-slate-300,
+.ba-kpi-value,.ba-panel h3,.ba-table td,.ba-table td b,
+.ba-top-title strong,.ba-donut-center strong,
+#admin-login-form h1,#admin-credentials-form h2{
+  color:#fff9f4!important
+}
+.admin-shell .admin-header p,.admin-shell .admin-section .text-slate-400,
+.admin-shell .admin-section .text-slate-500,.admin-shell .admin-section .text-slate-600,
+.ba-kpi-label,.ba-kpi-note,.ba-small,.ba-legend-row,
+.dashboard-intro p,.dashboard-status,.ba-review p,
+.ba-donut-center small,.ba-top-title,.ba-table th,
+#admin-login-form p,#admin-credentials-form p{
+  color:var(--glass-muted)!important
+}
+.admin-shell .admin-section .text-amber-400,.admin-shell .admin-section .text-amber-300,
+.ba-stars{color:var(--glass-accent)!important}
+.admin-shell .admin-section .bg-slate-950\/50,.admin-shell .admin-section .bg-slate-950\/60,
+.admin-shell .admin-section .bg-slate-950\/40,.admin-shell .admin-section .bg-slate-900\/50,
+.admin-shell .admin-section .bg-slate-900,.admin-shell .admin-section .bg-slate-800,
+.admin-shell .admin-section .bg-slate-950{
+  background:rgba(9,24,36,.31)!important
+}
+.admin-shell .admin-section .border-slate-700,.admin-shell .admin-section .border-slate-800,
+.admin-shell .admin-section .border-slate-800\/80{
+  border-color:rgba(255,255,255,.14)!important
+}
+.admin-shell .admin-section input:not([type=checkbox]),
+.admin-shell .admin-section select,.admin-shell .admin-section textarea,
+#admin-login-form .payment-field,#admin-credentials-form .payment-field,
+.admin-shell .admin-section .payment-field{
+  background:rgba(8,21,32,.48)!important;color:#fff!important;
+  border:1px solid rgba(255,255,255,.23)!important;
+  backdrop-filter:blur(12px);
+}
+.admin-shell .admin-section input::placeholder,.admin-shell .admin-section textarea::placeholder{
+  color:#a9bbca!important
+}
+.admin-shell .admin-section select option{background:#18293a;color:#fff}
+.admin-shell .admin-section input:focus,.admin-shell .admin-section select:focus,
+.admin-shell .admin-section textarea:focus{
+  border-color:rgba(245,191,141,.8)!important;
+  box-shadow:0 0 0 3px rgba(244,187,136,.18)!important
+}
+#admin-navigation .admin-nav-button{
+  background:rgba(255,255,255,.04)!important;color:#e7ecf1!important;
+  border:1px solid transparent!important
+}
+#admin-navigation .admin-nav-button i{color:#d7deed!important}
+#admin-navigation .admin-nav-button:hover{
+  background:rgba(255,255,255,.15)!important;border-color:rgba(255,255,255,.16)!important
+}
+#admin-navigation .admin-nav-button.active{
+  background:rgba(255,255,255,.20)!important;color:#fff!important;
+  border:1px solid rgba(255,255,255,.27)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18)!important
+}
+#admin-navigation .admin-nav-button.active i{color:#ffd0a0!important}
+.admin-nav-heading,.admin-nav-label{color:#e5edf4!important}
+.admin-nav-heading i{background:rgba(250,206,171,.24)!important;color:#ffce9c!important}
+.admin-shell .admin-header #refresh-orders,
+.admin-shell .admin-header #admin-credentials-open,
+.admin-shell .admin-header #admin-logout,
+.dashboard-refresh,.dashboard-range,.dashboard-range button,
+.ba-shortcuts button,.admin-shell .admin-section button:not(:disabled),
+#admin-login-submit,#admin-credentials-form button[type=submit]{
+  border:1px solid rgba(255,255,255,.21)!important;
+  background:rgba(255,255,255,.11)!important;
+  color:#f8fbff!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)
+}
+.admin-shell .admin-section button:hover:not(:disabled),
+.admin-shell .admin-header button:hover,.dashboard-refresh:hover,.ba-shortcuts button:hover{
+  background:rgba(255,255,255,.22)!important;border-color:rgba(255,255,255,.35)!important
+}
+.dashboard-range button.active,.admin-shell .admin-section button[type=submit],
+#admin-login-submit,#admin-credentials-form button[type=submit]{
+  background:linear-gradient(145deg,rgba(250,197,141,.76),rgba(210,137,101,.72))!important;
+  border-color:rgba(250,203,161,.8)!important;color:#13212d!important;
+  font-weight:900!important
+}
+.admin-shell .admin-section .bg-amber-500{
+  background:rgba(245,190,141,.68)!important;color:#12212a!important
+}
+.admin-shell .admin-section .bg-emerald-500{
+  background:rgba(87,179,133,.7)!important;color:#fff!important
+}
+.admin-server-status{
+  background:rgba(76,174,126,.19)!important;color:#c2f9d6!important;
+  border-color:rgba(120,222,159,.32)!important
+}
+.admin-server-status::before{background:#9ae5ad}
+.ba-panel,.ba-kpi{
+  background:rgba(12,27,39,.47)!important;
+  border-color:rgba(255,255,255,.20)!important
+}
+.ba-kpi .ba-kpi-icon{
+  color:#ffe3c4!important;background:rgba(246,193,147,.17)!important
+}
+.ba-kpi.warm .ba-kpi-icon{background:rgba(240,168,108,.20)!important}
+.ba-kpi.blue .ba-kpi-icon{background:rgba(143,207,233,.18)!important;color:#b5eaff!important}
+.ba-kpi-value{font-weight:900}
+.ba-track{background:rgba(255,255,255,.17)!important}
+.ba-table th{background:rgba(255,255,255,.09)!important}
+.ba-table td,.ba-review{border-bottom-color:rgba(255,255,255,.14)!important}
+.ba-donut::after{background:rgba(19,34,47,.88)!important}
+.ba-status-chip{background:rgba(99,195,138,.26)!important;color:#bdf5d1!important}
+.ba-status-chip.pending{background:rgba(252,192,121,.24)!important;color:#ffe1b5!important}
+.ba-status-chip.cancelled{background:rgba(234,111,109,.23)!important;color:#ffcecb!important}
+.ba-status-layout .ba-legend{color:#fff}
+.ba-top-title{color:#ddebf4!important}
+.ba-top-title strong{color:#fff!important}
+.ba-chart svg text{fill:#d5e1e8!important}
+.ba-chart svg line{stroke:rgba(255,255,255,.14)!important}
+.ba-empty{color:#d0dce5!important}
+#orders-container>div,#products-container [data-product-card],
+#customers-container>div,#reviews-container>article{
+  background:rgba(18,32,44,.51)!important;
+  border:1px solid rgba(255,255,255,.19)!important;
+  backdrop-filter:none;
+  box-shadow:0 12px 27px rgba(0,0,0,.12)!important
+}
+.admin-shell>.dashboard-section:not(.hidden){
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  backdrop-filter:none!important
+}
+.admin-shell .admin-section:not(.hidden)::before{display:none!important}
+#admin-login-form,#admin-credentials-form{background:rgba(15,29,43,.65)!important}
+#admin-login-form label,#admin-credentials-form label{color:#edf5ff!important}
+.admin-background-preview{
+  position:relative;width:100%;height:230px;border-radius:19px;overflow:hidden;
+  background:linear-gradient(145deg,#2d4561,#182b3d 70%,#533c50);
+  border:1px solid rgba(255,255,255,.25);
+  box-shadow:0 17px 40px rgba(0,0,0,.18)
+}
+.admin-background-preview img,.admin-background-preview video{
+  width:100%;height:100%;object-fit:var(--admin-fit,cover)
+}
+.admin-background-preview .admin-bg-placeholder{
+  display:grid;place-items:center;position:absolute;inset:0;
+  text-align:center;padding:20px;color:#eff5fb;font-weight:750;font-size:14px
+}
+.admin-bg-setup{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:20px}
+.admin-bg-actions{display:flex;gap:10px;flex-wrap:wrap}
+.admin-bg-actions button{padding:12px 16px;border-radius:12px;font-size:12px;font-weight:800}
+.admin-bg-field{display:block;margin-top:16px;font-size:12px;color:#e3ecf5;font-weight:750}
+.admin-bg-field input[type=range]{width:100%;accent-color:#f4bf8d;margin-top:11px}
+.admin-bg-file{max-width:100%;margin-top:9px}
+.admin-bg-help{font-size:12px;line-height:1.8;color:#bfd0de}
+.admin-bg-name{font-size:12px;color:#facbaa;overflow-wrap:anywhere;min-height:18px}
+#admin-background-message{font-size:12px;min-height:23px;color:#d5e6f5}
+@media(max-width:760px){.admin-bg-setup{grid-template-columns:1fr}.admin-background-preview{height:180px}}
+@media(prefers-reduced-motion:reduce){#admin-background-layer video{display:none!important}}
+@supports not (backdrop-filter:blur(1px)){
+  .admin-shell .admin-header,.admin-shell .admin-section:not(.hidden),
+  .ba-panel,.ba-kpi,#admin-navigation{background:rgba(17,29,43,.86)!important}
+}
+
+
+/* Crisp video/image must also remain crisp underneath buttons and nested tiles.
+   Glass effect comes from transparent fill, bright edges, and soft shadows. */
+#admin-shell .admin-header,#admin-shell .admin-section,
+#admin-shell #admin-navigation,#admin-shell .ba-panel,#admin-shell .ba-kpi,
+#admin-shell .ba-shortcuts button,#admin-shell .dashboard-range,
+#admin-shell .dashboard-refresh,#admin-shell button,
+#admin-shell input,#admin-shell select,#admin-shell textarea,
+#orders-container>div,#products-container [data-product-card],
+#customers-container>div,#reviews-container>article{
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+#admin-background-layer img,#admin-background-layer video{
+  will-change:filter; /* sharpening remains fully reversible */
+}
+.admin-bg-help{margin-top:4px}
+#admin-bg-blur,#admin-bg-overlay{width:100%;accent-color:#f4bf8d;cursor:pointer}
+#admin-bg-fit{margin-top:7px;width:100%;padding:11px}
+#admin-bg-fit option{background:#16293b;color:#fff}
+@media(prefers-reduced-motion:reduce){
+  #admin-background-layer img,#admin-background-layer video,
+  #admin-background-shade{transition:none!important}
+}
+
+/* BURGER courier dispatch — matches the existing customizable glass backdrop */
+.courier-admin-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:20px}
+.courier-admin-eyebrow{font-size:10px;font-weight:900;letter-spacing:.16em;color:#f0ba91!important;margin-bottom:7px}
+.courier-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:18px}
+.courier-stat{padding:18px;border:1px solid rgba(255,255,255,.19);border-radius:16px;background:rgba(255,255,255,.09);display:grid;gap:7px}
+.courier-stat i{color:#f4c49c}
+.courier-stat strong{font-size:27px;color:#fff}
+.courier-stat span{font-size:11px;color:#cddbe8}
+.courier-admin-layout{display:grid;grid-template-columns:minmax(265px,.8fr) minmax(0,1.2fr);gap:16px}
+.courier-admin-box{padding:18px;border-radius:17px;border:1px solid rgba(255,255,255,.19);background:rgba(9,24,36,.29);min-width:0}
+.courier-ui-label{font-size:12px;color:#e5edf4;display:block;font-weight:750}
+.courier-ui-label input{display:block;width:100%;margin-top:7px;padding:12px;border-radius:10px;background:rgba(4,13,24,.36)!important;color:white;border:1px solid rgba(255,255,255,.21)}
+.courier-ui-label input::placeholder{color:#a7bac8}
+.courier-ui-button{display:inline-flex;justify-content:center;align-items:center;min-height:38px;padding:9px 13px!important;border-radius:10px!important;background:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.24)!important;color:#fff!important;font-size:12px;font-weight:850;cursor:pointer;text-decoration:none;white-space:nowrap}
+.courier-ui-button:hover{background:rgba(255,255,255,.19)!important}
+.courier-ui-button:disabled{opacity:.46;cursor:not-allowed}
+.courier-button-accent{background:rgba(242,183,126,.76)!important;color:#172634!important;border-color:rgba(255,215,174,.75)!important}
+.courier-admin-note{min-height:18px;font-size:12px;margin-top:10px}
+.courier-admin-number{font-size:13px;color:#f6ca9d;background:rgba(246,201,153,.12);padding:6px 10px;border-radius:10px}
+.courier-admin-list{display:flex;flex-direction:column;gap:10px;max-height:410px;overflow:auto}
+.courier-item{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid rgba(255,255,255,.17);border-radius:12px;padding:12px;background:rgba(255,255,255,.06);flex-wrap:wrap}
+.courier-person{display:flex;gap:6px;flex-direction:column;min-width:0}
+.courier-person strong{font-size:13px;color:#fff}
+.courier-person small{font-size:11px;color:#c2d2df}
+.courier-pill{display:inline-block;width:fit-content;font-size:10px;border-radius:6px;padding:4px 7px;background:rgba(123,193,153,.17);color:#c4f1d4}
+.courier-person-buttons{display:flex;gap:7px;flex-wrap:wrap}
+.courier-person-buttons button{padding:8px!important;font-size:10px}
+.courier-admin-orders{display:grid;gap:10px}
+.courier-order{display:flex;justify-content:space-between;align-items:center;gap:15px;background:rgba(255,255,255,.065);padding:14px;border-radius:13px;border:1px solid rgba(255,255,255,.18);flex-wrap:wrap}
+.courier-order>div:first-child{flex:1 1 190px}
+.courier-order strong{font-size:13px;color:#fff}
+.courier-order p{font-size:12px;color:#d1dce9;margin-top:7px}
+.courier-order small{font-size:11px;color:#b5c7d6;display:block;margin-top:6px}
+.courier-order-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.courier-order-actions select{font-size:12px;max-width:235px;min-height:39px;padding:8px;background:#1a2d3d!important;color:#fff!important;border-radius:9px;border:1px solid rgba(255,255,255,.23)}
+.courier-empty{font-size:12px;color:#b9cbd7;padding:22px;text-align:center}
+@media(max-width:980px){.courier-admin-layout{grid-template-columns:1fr}}
+@media(max-width:580px){.courier-stats{grid-template-columns:1fr 1fr}.courier-stat{padding:13px}.courier-order-actions{width:100%}.courier-order-actions select{max-width:none;flex:1 1 190px}}

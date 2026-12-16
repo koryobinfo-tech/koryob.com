@@ -1,0 +1,44 @@
+# Dependencies
+node_modules/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Customer and runtime data
+backups/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.dump
+customers.json
+orders.json
+products.json
+settings.json
+uploads/
+*.log
+
+# Local tooling and builds
+.idea/
+.vscode/
+.expo/
+dist/
+build/
+coverage/
+.DS_Store
+
+.git/
+
+# Mobile is built by EAS, not deployed with the Node server.
+mobile/
+work/
+*.apk
+*.aab
+*.jks
+*.keystore

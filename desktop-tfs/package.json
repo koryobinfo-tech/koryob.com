@@ -1,0 +1,60 @@
+{
+  "name": "tfs-burger-admin-desktop",
+  "productName": "TFS Manager",
+  "version": "1.0.0",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis portable"
+  },
+  "devDependencies": {
+    "electron": "^42.11.18",
+    "electron-builder": "^26.18.1"
+  },
+  "build": {
+    "appId": "tj.burger.tfs.manager",
+    "productName": "TFS Manager",
+    "asar": true,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.cjs",
+      "navigation.cjs",
+      "preload.cjs",
+      "offline.html",
+      "offline.js",
+      "assets/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "assets/tfs-manager.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "artifactName": "TFS-Manager-Setup-${version}-${arch}.${ext}",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "TFS Manager"
+    },
+    "portable": {
+      "artifactName": "TFS-Manager-Portable-${version}-${arch}.${ext}"
+    }
+  }
+}

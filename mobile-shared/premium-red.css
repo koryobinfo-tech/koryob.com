@@ -1,0 +1,66 @@
+/* Дизайн-система TFS Premium Red для двух мобильных приложений. */
+:root {
+  --red: #B91028;
+  --red-deep: #870D20;
+  --paper: #FAF8F6;
+  --card: #FFFFFF;
+  --gold: #F4B94F;
+  --ink: #202124;
+  --muted: #757575;
+  --line: #e8dfda;
+  --red-soft: #fae9ec;
+  --sand: #f4eeea;
+  --good: #176041;
+  --good-soft: #e7f3eb;
+  --shadow: 0 5px 18px #45221d0a;
+  --radius: 16px;
+  --motion: 180ms;
+  color-scheme: light;
+  color: var(--ink);
+  background: var(--paper);
+  font: 400 15px/1.45 system-ui, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  -webkit-tap-highlight-color: transparent;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-width: 280px; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; color: inherit; touch-action: manipulation; }
+button:disabled { opacity: .52; cursor: default; }
+a { color: var(--red-deep); }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+h1, h2, h3, p { margin: 0; overflow-wrap: anywhere; }
+h1 { font-size: clamp(26px, 6vw, 35px); line-height: 1.13; letter-spacing: -.045em; }
+h2 { font-size: 20px; line-height: 1.24; letter-spacing: -.025em; }
+small { font-size: .82rem; }
+.tfs-icon { display: inline-block; flex: none; width: 22px; height: 22px; vertical-align: middle; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 11px 15px; text-align: center;
+  border: 1px solid transparent; border-radius: 14px; font-weight: 700; line-height: 1.25;
+  background: var(--red); color: #fff; transition: background var(--motion), transform var(--motion);
+}
+.btn:active:not(:disabled) { transform: translateY(1px); background: var(--red-deep); }
+.btn.secondary { color: var(--red-deep); border-color: var(--line); background: var(--card); }
+.btn.secondary:active:not(:disabled) { background: var(--red-soft); }
+.btn.wide { width: 100%; }
+.btn .tfs-icon { width: 19px; height: 19px; }
+input:not([type=file]), select, textarea {
+  min-height: 46px; max-width: 100%; padding: 10px 12px;
+  color: var(--ink); border: 1px solid var(--line); background: var(--card); border-radius: 12px;
+}
+input::placeholder, textarea::placeholder { color: #736c68; }
+.interface-quality { font-size: .88rem; }
+.interface-quality select { background: var(--card); color: var(--ink); border-color: var(--line); }
+.tfs-delivery-map { border-color: var(--line); }
+.tfs-delivery-map .tfs-map-empty { background: #f2ebe6; color: var(--ink); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* Предпочтения открываются из профиля и сохраняются отдельно от аккаунта. */
+.language-select { display: grid; gap: 6px; font-size: .88rem; font-weight: 700; margin: 12px 0 8px; }
+.language-select.compact { margin: 0; }
+.language-select select { color: var(--ink); background: var(--card); }
+.settings-card { margin: 12px 0; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.settings-card h2 .tfs-icon { color: var(--red); width: 20px; }

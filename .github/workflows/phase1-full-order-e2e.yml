@@ -1,0 +1,114 @@
+name: BURGER Phase 1 full order E2E
+
+on:
+  pull_request:
+    paths:
+      - 'capacitor-app/**'
+      - 'mobile-shared/**'
+      - 'courier-app/**'
+      - 'courier-system.js'
+      - 'customer-order-qr.js'
+      - 'guest-orders.js'
+      - 'mobile-auth.js'
+      - 'support-chat.js'
+      - 'chat-push.js'
+      - 'admin-advertisements.js'
+      - 'database-schema.js'
+      - 'advertisements.js'
+      - 'admin-support-chat.*'
+      - 'admin.html'
+      - 'mobile-delivery.js'
+      - 'server.js'
+      - 'tests/**'
+      - '.github/workflows/phase1-full-order-e2e.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'capacitor-app/**'
+      - 'mobile-shared/**'
+      - 'courier-system.js'
+      - 'customer-order-qr.js'
+      - 'guest-orders.js'
+      - 'mobile-auth.js'
+      - 'support-chat.js'
+      - 'chat-push.js'
+      - 'admin-advertisements.js'
+      - 'database-schema.js'
+      - 'advertisements.js'
+      - 'admin-support-chat.*'
+      - 'admin.html'
+      - 'mobile-delivery.js'
+      - 'server.js'
+      - 'tests/**'
+      - '.github/workflows/phase1-full-order-e2e.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  full-order:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: burger_test
+          POSTGRES_PASSWORD: disposable_test_only
+          POSTGRES_DB: burger_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U burger_test -d burger_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install backend dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Install customer application dependencies
+        working-directory: capacitor-app
+        run: npm ci --no-audit --no-fund
+      - name: Install courier application dependencies
+        working-directory: courier-app
+        run: npm ci --no-audit --no-fund
+      - name: Install browser for real customer app tests
+        working-directory: capacitor-app
+        run: npx playwright install --with-deps chromium
+      - name: Existing backend, courier and QR tests
+        run: npm test
+      - name: Chat access and concurrency on isolated local PostgreSQL
+        env:
+          TEST_CHAT_DATABASE_URL: postgresql://burger_test:disposable_test_only@127.0.0.1:5432/burger_test
+        run: node tests/support-chat.cjs
+      - name: Advertisement media and playback on isolated local PostgreSQL
+        env:
+          DATABASE_URL: postgresql://burger_test:disposable_test_only@127.0.0.1:5432/burger_test
+          PG_SSL: 'false'
+        run: node tests/advertisements-api.cjs
+      - name: Build customer app
+        working-directory: capacitor-app
+        run: npm run build
+      - name: Whole lifecycle E2E on isolated SQLite
+        working-directory: capacitor-app
+        env:
+          TFS_SCREENSHOT_DIR: ${{ github.workspace }}/work/premium-red-screenshots
+        run: npm run test:e2e
+      - name: Upload Premium Red browser screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: tfs-premium-red-screenshots
+          path: work/premium-red-screenshots/*.png
+          if-no-files-found: error
+          retention-days: 30
+      - name: Whole lifecycle E2E on isolated local PostgreSQL
+        working-directory: capacitor-app
+        env:
+          TEST_DATABASE_URL: postgresql://burger_test:disposable_test_only@127.0.0.1:5432/burger_test
+        run: npm run test:e2e

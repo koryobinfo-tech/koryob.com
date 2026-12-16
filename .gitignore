@@ -1,10 +1,43 @@
+# Dependencies
 node_modules/
+
+# Secrets
 .env
 .env.*
 !.env.example
-data/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Customer and runtime data
+backups/
+*.db
+*.db-*
 *.sqlite
-*.sqlite-*
+*.sqlite3
+*.dump
+customers.json
+orders.json
+products.json
+settings.json
+uploads/
 *.log
+
+# Local tooling and builds
+.idea/
+.vscode/
+.expo/
+dist/
+build/
+coverage/
 .DS_Store
-.coverage/
+
+# Task scratch files and generated Expo native projects (EAS uses prebuild)
+work/
+mobile/android/
+mobile/ios/
+*.apk
+*.aab
+*.jks
+*.keystore

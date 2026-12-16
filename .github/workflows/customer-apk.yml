@@ -1,0 +1,125 @@
+name: TFS Customer Android debug APK
+
+# Build the same secured customer app on main and validate fixes before merge.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, feature/tfs-premium-modernization, feat/shared-telegram-verification]
+    paths: &customer-build-paths
+      - 'capacitor-app/**'
+      - 'mobile-shared/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'scripts/generate-tfs-icons.py'
+      - 'scripts/icon-requirements.txt'
+      - 'scripts/check-mobile-secrets.cjs'
+      - '.github/workflows/customer-apk.yml'
+  pull_request:
+    paths: *customer-build-paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: burger-customer-debug-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  customer-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Checkout exact GitHub revision
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            capacitor-app/package-lock.json
+
+      - name: Setup Java 21 for Capacitor Android
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # Ubuntu GitHub-hosted runner already contains the Android SDK.
+      # android-actions/setup-android@v3 calls the removed "sdkmanager tools"
+      # package and now fails before any Gradle build can start.
+      - name: Verify preinstalled Android SDK
+        run: |
+          test -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "Android SDK: ${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          java -version
+
+      - name: Backend and order lifecycle tests
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+
+      - name: Install BURGER customer dependencies
+        working-directory: capacitor-app
+        run: npm ci --no-audit --no-fund
+
+      - name: Build customer web bundle and generate Android project
+        working-directory: capacitor-app
+        env:
+          TFS_FIREBASE_ANDROID_CONFIG: ${{ github.event_name == 'workflow_dispatch' && secrets.TFS_FIREBASE_ANDROID_CONFIG || '' }}
+        run: |
+          if [ -n "$TFS_FIREBASE_ANDROID_CONFIG" ]; then
+            export VITE_CHAT_PUSH_ENABLED=1
+          fi
+          npm run android:init
+          if [ -n "$TFS_FIREBASE_ANDROID_CONFIG" ]; then
+            npm run android:firebase
+          fi
+
+      - name: Check generated mobile bundle for embedded secrets
+        run: node scripts/check-mobile-secrets.cjs --dist
+
+      - name: Prepare Python for Android launcher icon
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: scripts/icon-requirements.txt
+
+      - name: Generate branded Android launcher
+        run: |
+          python -m pip install -r scripts/icon-requirements.txt
+          python scripts/generate-tfs-icons.py customer
+
+      - name: Build installable customer debug APK
+        working-directory: capacitor-app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace --console=plain
+
+      - name: Verify installable APK and record checksum
+        working-directory: capacitor-app/android/app/build/outputs/apk/debug
+        run: |
+          test -s app-debug.apk
+          sdk_root="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          apksigner_path="$(find "$sdk_root/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+          test -n "$apksigner_path"
+          "$apksigner_path" verify --verbose --print-certs app-debug.apk
+          badging="$("$(dirname "$apksigner_path")/aapt" dump badging app-debug.apk)"
+          [[ "$badging" == *"name='tj.burger.delivery' versionCode='3' versionName='1.2.0'"* ]]
+          [[ "$badging" == *"sdkVersion:'24'"* ]]
+          [[ "$badging" == *"targetSdkVersion:'36'"* ]]
+          python3 -c "import zipfile; z=zipfile.ZipFile('app-debug.apk'); assert z.testzip() is None; assert 'AndroidManifest.xml' in z.namelist()"
+          sha256sum app-debug.apk > app-debug.apk.sha256
+
+      - name: Save customer APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tfs-customer-debug-apk
+          path: |
+            capacitor-app/android/app/build/outputs/apk/debug/app-debug.apk
+            capacitor-app/android/app/build/outputs/apk/debug/app-debug.apk.sha256
+          if-no-files-found: error
+          retention-days: 30

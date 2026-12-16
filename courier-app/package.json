@@ -1,0 +1,28 @@
+{
+  "name": "burger-courier-android",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "android:init": "npm run build && npx cap add android && node scripts/configure-android.mjs",
+    "android:sync": "npm run build && npx cap sync android && node scripts/configure-android.mjs",
+    "android:open": "npx cap open android",
+    "check": "node --check src/main.js && node --check src/api.js && node --check src/storage.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@aparajita/capacitor-secure-storage": "^8.0.1",
+    "@capacitor-mlkit/barcode-scanning": "^8.2.2",
+    "@capacitor/android": "^8.0.1",
+    "@capacitor/core": "^8.0.1",
+    "leaflet": "^1.9.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.1",
+    "vite": "^7.1.0"
+  }
+}

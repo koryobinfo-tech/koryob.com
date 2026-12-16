@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панели Администратор - Лаззат Фастфуд</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Onest:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/admin-order-alerts.css">
+    <link rel="stylesheet" href="/admin-support-chat.css">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        html body,html body button,html body input,html body select,html body textarea { font-family:'Manrope',sans-serif; }
+        h1,h2,h3,h4,h5,h6 { font-family:'Onest','Manrope',sans-serif; letter-spacing:-.025em; }
+        body { background: radial-gradient(circle at 10% 0%, rgba(245,158,11,.12), transparent 28rem), radial-gradient(circle at 90% 20%, rgba(239,68,68,.08), transparent 26rem), #090d16; }
+        .admin-shell { position:relative; }
+        .admin-glass { background:rgba(15,23,42,.78); backdrop-filter:blur(18px); border:1px solid rgba(255,255,255,.08); box-shadow:0 18px 45px rgba(2,6,23,.24); }
+        .admin-nav-button { display:flex; align-items:center; justify-content:center; gap:.6rem; min-height:54px; border:1px solid #1e293b; border-radius:1rem; background:#0f172a; color:#94a3b8; font-size:.75rem; font-weight:800; transition:all .2s ease; }
+        .admin-nav-button:hover { border-color:#f59e0b; color:#fbbf24; transform:translateY(-2px); }
+        .admin-nav-button.active { border-color:#f59e0b; background:linear-gradient(135deg,#f59e0b,#d97706); color:#090d16; box-shadow:0 8px 20px rgba(245,158,11,.18); }
+        .payment-field { width:100%; border-radius:.75rem; background:#1e293b; border:1px solid #334155; padding:.65rem .75rem; color:#fff; font-size:.75rem; outline:none; }
+        .payment-field:focus { border-color:#f59e0b; }
+        body { position:relative; isolation:isolate; background-attachment:fixed; }
+        body::before,body::after { position:fixed; z-index:-1; width:25rem; height:25rem; border-radius:50%; content:""; pointer-events:none; filter:blur(100px); opacity:.13; }
+        body::before { top:8vh; left:-14rem; background:#f59e0b; animation:admin-ambient 26s ease-in-out infinite alternate; }
+        body::after { right:-15rem; bottom:6vh; background:#e11d48; animation:admin-ambient 32s ease-in-out -9s infinite alternate-reverse; }
+        @keyframes admin-ambient { from { translate:0 -1rem; scale:.9; } to { translate:3rem 2rem; scale:1.12; } }
+        .admin-glass { position:relative; overflow:hidden; background:linear-gradient(145deg,rgba(30,41,59,.7),rgba(15,23,42,.56)); backdrop-filter:blur(24px) saturate(145%); -webkit-backdrop-filter:blur(24px) saturate(145%); border-color:rgba(255,255,255,.12); box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 22px 60px rgba(2,6,23,.28); }
+        .admin-glass::before { position:absolute; inset:0; border-radius:inherit; background:linear-gradient(125deg,rgba(255,255,255,.075),transparent 38%); content:""; pointer-events:none; }
+        .admin-glass > * { position:relative; z-index:1; }
+        .admin-nav-button { border-color:rgba(148,163,184,.18); background:rgba(15,23,42,.52); backdrop-filter:blur(16px); box-shadow:inset 0 1px 0 rgba(255,255,255,.06); transition:transform .24s cubic-bezier(.2,.75,.25,1),border-color .24s ease,color .24s ease,background .24s ease,box-shadow .24s ease; }
+        .admin-nav-button:hover { transform:translateY(-3px); box-shadow:0 12px 28px rgba(2,6,23,.24),0 0 22px rgba(245,158,11,.08); }
+        .admin-nav-button.active { box-shadow:0 10px 28px rgba(245,158,11,.22),inset 0 1px 0 rgba(255,255,255,.38); }
+        .admin-section:not(.hidden) { position:relative; overflow:hidden; background:linear-gradient(145deg,rgba(30,41,59,.7),rgba(15,23,42,.58)) !important; border-color:rgba(255,255,255,.12) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 22px 58px rgba(2,6,23,.24); backdrop-filter:blur(22px) saturate(140%); -webkit-backdrop-filter:blur(22px) saturate(140%); animation:admin-panel-enter .42s cubic-bezier(.2,.75,.25,1) both; }
+        @keyframes admin-panel-enter { from { opacity:0; translate:0 12px; scale:.992; } to { opacity:1; translate:0 0; scale:1; } }
+        #admin-login:not(.hidden) #admin-login-form { animation:admin-login-enter .65s cubic-bezier(.2,.75,.25,1) both; }
+        #admin-shell:not(.hidden) { animation:admin-panel-enter .55s cubic-bezier(.2,.75,.25,1) both; }
+        @keyframes admin-login-enter { from { opacity:0; translate:0 20px; scale:.97; } to { opacity:1; translate:0 0; scale:1; } }
+        .payment-field { background:rgba(15,23,42,.58); border-color:rgba(148,163,184,.25); transition:border-color .2s ease,box-shadow .2s ease,background .2s ease; }
+        .payment-field:focus { background:rgba(15,23,42,.82); box-shadow:0 0 0 4px rgba(245,158,11,.1); }
+        #admin-shell button:not(:disabled) { transition-timing-function:cubic-bezier(.2,.75,.25,1); }
+        #admin-shell button:not(:disabled):active { transform:scale(.97); }
+        @media (prefers-reduced-motion: reduce) {
+            body::before,body::after { animation:none !important; }
+            .admin-section:not(.hidden),#admin-shell:not(.hidden),#admin-login:not(.hidden) #admin-login-form { animation:none !important; }
+            *,*::before,*::after { scroll-behavior:auto !important; transition-duration:.01ms !important; }
+        }
+    </style>
+    <link rel="stylesheet" href="/admin-premium.css">
+    <link rel="stylesheet" href="/admin-glass.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-6">
+    <div id="admin-background-layer" aria-hidden="true">
+        <div id="admin-background-content"></div>
+        <div id="admin-background-shade"></div>
+    </div>
+
+    <section id="admin-login" class="min-h-screen flex items-center justify-center">
+        <form id="admin-login-form" class="admin-glass w-full max-w-md rounded-3xl p-8 space-y-5">
+            <div class="text-center">
+                <img src="/branding/tfs-customer.webp" alt="TFS" style="width:90px;height:90px;object-fit:cover;border-radius:23px;border:1px solid #ffffff50;box-shadow:0 14px 32px #c51b2e6b;margin:0 auto 16px">
+                <h1 class="text-2xl font-black text-amber-400">Воридшавии админ</h1>
+                <p class="text-sm text-slate-400 mt-2">Барои идомаи кор номи корбар ва паролро ворид кунед.</p>
+            </div>
+            <label class="block text-xs font-bold text-slate-300">Номи корбар
+                <input name="username" autocomplete="username" required class="payment-field mt-2">
+            </label>
+            <label class="block text-xs font-bold text-slate-300">Парол
+                <input name="password" type="password" autocomplete="current-password" required class="payment-field mt-2">
+            </label>
+            <label id="admin-two-factor-login-wrap" class="block text-xs font-bold text-slate-300">Рамзи 2FA (агар фаъол бошад)
+                <input name="totp" inputmode="text" autocomplete="one-time-code" placeholder="6 рақам ё рамзи эҳтиётӣ" maxlength="24" class="payment-field mt-2">
+            </label>
+            <label id="admin-confirm-password-wrap" class="hidden block text-xs font-bold text-slate-300">Паролро такрор кунед
+                <input name="confirmPassword" type="password" autocomplete="new-password" class="payment-field mt-2">
+            </label>
+            <p id="admin-password-hint" class="hidden text-xs leading-relaxed text-slate-400">Номи корбар аз 3 то 64 аломат; парол аз 12 то 128 аломат бошад. Паролро дар ҷои бехатар нигоҳ доред.</p>
+            <button id="admin-login-submit" type="submit" class="w-full rounded-xl bg-amber-500 px-5 py-3 text-sm font-black text-slate-950 hover:bg-amber-400">Ворид шудан</button>
+            <p id="admin-login-message" role="status" class="text-sm text-red-400 min-h-5"></p>
+        </form>
+    </section>
+
+    <div id="admin-shell" class="admin-shell hidden">
+        <!-- Header -->
+        <div class="admin-header admin-glass flex flex-col sm:flex-row justify-between items-center p-6 rounded-3xl gap-4">
+            <div class="flex items-center gap-4">
+                <img id="admin-site-logo" src="/branding/tfs-customer.webp" class="h-14 w-14 rounded-2xl border border-slate-700 bg-slate-950 object-cover" alt="Логотипи сайт">
+                <div id="admin-site-logo-fallback" class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-tr from-amber-500 to-red-500 text-2xl text-slate-950"><i class="fa-solid fa-burger"></i></div>
+                <div>
+                <h1 class="text-2xl font-black text-amber-400"><i class="fa-solid fa-burger mr-2"></i>BURGER <span style="font-weight:600;color:#758e7e">Control Center</span></h1>
+                <p class="text-xs text-slate-400 mt-1">Фармоишҳо, фурӯш ва идоракунии бизнес — ҳама дар як ҷо.</p>
+                </div>
+            </div>
+            <div class="admin-actions flex gap-2"><span class="admin-server-status">Панели идоракунӣ</span>
+                <button id="refresh-orders" type="button" class="px-5 py-2.5 bg-amber-500 text-slate-950 font-bold rounded-xl text-xs hover:bg-amber-400 transition-all flex items-center gap-2 shadow-lg shadow-amber-500/10">
+                    <i class="fa-solid fa-rotate"></i> Навсозӣ кардан
+                </button>
+                <button id="admin-credentials-open" type="button" class="px-4 py-2.5 border border-amber-500/40 text-amber-300 font-bold rounded-xl text-xs hover:bg-amber-500/10">Иваз кардани парол</button>
+                <button id="admin-logout" type="button" class="px-5 py-2.5 border border-slate-700 text-slate-300 font-bold rounded-xl text-xs hover:border-red-500 hover:text-red-300">Баромадан</button>
+            </div>
+        </div>
+
+        <nav id="admin-navigation" aria-label="Функсияҳои панели админ">
+            <div class="admin-nav-heading"><i class="fa-solid fa-burger"></i><span>BURGER ADMIN</span></div>
+            <div class="admin-nav-label">Кори ҳаррӯза</div>
+            <button type="button" data-panel="dashboard-section" class="admin-nav-button active"><i class="fa-solid fa-gauge-high"></i><span>Назаррас</span></button>
+            <button type="button" data-panel="orders-section" class="admin-nav-button"><i class="fa-solid fa-receipt"></i><span>Супоришҳо</span></button>
+            <button type="button" data-panel="kitchen-section" class="admin-nav-button"><i class="fa-solid fa-fire-burner"></i><span>Ошхона</span></button>
+            <button type="button" data-panel="couriers-section" class="admin-nav-button"><i class="fa-solid fa-motorcycle"></i><span>Доставчикҳо</span></button>
+            <button type="button" data-panel="customers-section" class="admin-nav-button"><i class="fa-solid fa-user-group"></i><span>Клиентҳо</span></button>
+            <button type="button" data-panel="chat-section" class="admin-nav-button">
+                <i class="fa-solid fa-comments" aria-hidden="true"></i><span>Паёмҳо</span><b id="support-badge" hidden></b>
+            </button>
+            <button type="button" data-panel="reviews-section" class="admin-nav-button"><i class="fa-solid fa-star"></i><span>Отзывҳо</span></button>
+            <button type="button" data-panel="reports-section" class="admin-nav-button"><i class="fa-solid fa-chart-line"></i><span>Ҳисобот</span></button>
+            <div class="admin-nav-label">Маҳсулот ва маркетинг</div>
+            <button type="button" data-panel="add-product-section" class="admin-nav-button"><i class="fa-solid fa-plus"></i><span>Иловаи маҳсулот</span></button>
+            <button type="button" data-panel="products-section" class="admin-nav-button"><i class="fa-solid fa-utensils"></i><span>Маҳсулотҳо</span></button>
+            <button type="button" data-panel="social-section" class="admin-nav-button"><i class="fa-solid fa-share-nodes"></i><span>Шабакаҳои иҷтимоӣ</span></button>
+            <div class="admin-nav-label">Танзимот</div>
+            <button type="button" data-panel="payment-history-section" class="admin-nav-button hidden"><i class="fa-solid fa-credit-card"></i><span>Пардохтҳо</span></button>
+            <button type="button" data-panel="cash-section" class="admin-nav-button"><i class="fa-solid fa-cash-register"></i><span>Кассаи нақдӣ</span></button>
+            <button type="button" data-panel="payments-section" class="admin-nav-button hidden"><i class="fa-solid fa-wallet"></i><span>Реквизитҳо</span></button>
+            <button type="button" data-panel="advertisements-section" class="admin-nav-button"><i class="fa-solid fa-bullhorn"></i><span>Рекламаҳо</span></button>
+            <button type="button" data-panel="sale-section" class="admin-nav-button"><i class="fa-solid fa-tag"></i><span>Аксия</span></button>
+            <button type="button" data-panel="site-section" class="admin-nav-button"><i class="fa-solid fa-pen-to-square"></i><span>Редактировать сайт</span></button>
+            <button type="button" data-panel="admin-security-section" class="admin-nav-button"><i class="fa-solid fa-shield-halved"></i><span>Амнияти админ</span></button>
+            <button type="button" data-panel="background-section" class="admin-nav-button"><i class="fa-solid fa-images"></i><span>Фони админ</span></button>
+        </nav>
+
+
+        <section id="dashboard-section" class="admin-section dashboard-section" aria-label="Омор ва аналитикаи BURGER">
+            <div class="dashboard-intro">
+                <div>
+                    <p style="color:#b6855c;font-size:11px;font-weight:900;letter-spacing:.13em;text-transform:uppercase">BURGER / BUSINESS INTELLIGENCE</p>
+                    <h2>Назарраси бизнес <span aria-hidden="true" style="color:#e0a77a">✦</span></h2>
+                    <p>Рақамҳои воқеии фармоишҳо, муштариён ва фурӯш • <span id="dashboard-date-label">—</span></p>
+                    <div id="dashboard-status" class="dashboard-status" role="status">Маълумот бор мешавад…</div>
+                </div>
+                <div class="dashboard-toolbar">
+                    <div class="dashboard-range" role="group" aria-label="Давраи аналитика">
+                        <button type="button" class="active" data-dashboard-range="7">7 рӯз</button>
+                        <button type="button" data-dashboard-range="30">30 рӯз</button>
+                    </div>
+                    <button type="button" id="dashboard-refresh" class="dashboard-refresh"><i class="fa-solid fa-rotate-right mr-1"></i> Навсозӣ</button>
+                </div>
+            </div>
+            <div id="dashboard-kpis" class="ba-kpis" aria-label="Омори асосӣ"></div>
+            <div class="ba-two-col">
+                <article class="ba-panel">
+                    <div class="ba-panel-head"><h3><i class="fa-solid fa-chart-line mr-2" style="color:#6c9d7c"></i>Динамикаи фармоишҳо</h3><span class="ba-small">Шумора / рӯз</span></div>
+                    <div id="dashboard-orders-chart" class="ba-chart"></div>
+                </article>
+                <article class="ba-panel">
+                    <div class="ba-panel-head"><h3><i class="fa-solid fa-chart-column mr-2" style="color:#d49467"></i>Арзиши расонидашуда</h3><span class="ba-small">Сомонӣ / рӯз</span></div>
+                    <div id="dashboard-sales-chart" class="ba-chart"></div>
+                </article>
+            </div>
+            <div class="ba-split" style="margin-bottom:16px">
+                <article class="ba-panel">
+                    <div class="ba-panel-head"><h3>Ҳолати фармоишҳо</h3><span class="ba-small">Дар давраи интихобшуда</span></div>
+                    <div id="dashboard-statuses"></div>
+                </article>
+                <article class="ba-panel">
+                    <div class="ba-panel-head"><h3>Маҳсулоти серфармоиш</h3><span class="ba-small">Аз рӯйи шумораи дона</span></div>
+                    <div id="dashboard-products"></div>
+                </article>
+            </div>
+            <div class="ba-split">
+                <article class="ba-panel">
+                    <div class="ba-panel-head"><h3>Фармоишҳои охирин</h3><span id="dashboard-last-update" class="ba-small"></span></div>
+                    <div id="dashboard-recent-orders"></div>
+                    <div class="ba-shortcuts">
+                        <button type="button" data-shortcut="orders-section"><i class="fa-solid fa-arrow-right mr-1"></i> Ҳамаи фармоишҳо</button>
+                        <button type="button" data-shortcut="customers-section"><i class="fa-solid fa-users mr-1"></i> Муштариён</button>
+                    </div>
+                </article>
+                <article class="ba-panel">
+                    <div class="ba-panel-head"><h3>Фикрҳои охирини муштариён</h3><span class="ba-small">Рейтинги воқеӣ</span></div>
+                    <div id="dashboard-reviews"></div>
+                    <div class="ba-shortcuts"><button type="button" data-shortcut="reviews-section"><i class="fa-solid fa-arrow-right mr-1"></i> Ҳамаи отзывҳо</button></div>
+                </article>
+            </div>
+        </section>
+
+
+        <section id="couriers-section" class="admin-section hidden bg-slate-900 p-6 rounded-3xl border border-slate-800">
+            <div class="courier-admin-head">
+                <div>
+                    <p class="courier-admin-eyebrow">BURGER • DISPATCH CONTROL</p>
+                    <h2 class="text-2xl font-black"><i class="fa-solid fa-motorcycle mr-2"></i>Доставчикҳо</h2>
+                    <p class="text-sm text-slate-400 mt-2">Ҳисобҳои доставчикҳоро идора кунед ва фармоишҳоро ба онҳо таъин намоед.</p>
+                </div>
+                <button type="button" id="courier-admin-refresh" class="courier-ui-button"><i class="fa-solid fa-rotate-right mr-2"></i>Навсозӣ</button>
+            </div>
+            <div id="courier-admin-stats" class="courier-stats"></div>
+            <div class="courier-admin-layout">
+                <div class="courier-admin-box">
+                    <h3 class="font-black text-lg">Доставчики нав</h3>
+                    <p class="text-xs text-slate-400 mt-1 mb-4">Доставчик бо ҳамин телефон ва пароли худ ба APK-и алоҳида медарояд.</p>
+                    <form id="courier-admin-create" autocomplete="off" class="space-y-3">
+                        <label class="courier-ui-label">Ном ва насаб
+                            <input required name="name" minlength="2" maxlength="80" placeholder="Масалан, Саид Алиев" autocomplete="off">
+                        </label>
+                        <label class="courier-ui-label">Рақами телефон
+                            <input required name="phone" type="tel" placeholder="+992900000000" autocomplete="off">
+                        </label>
+                        <label class="courier-ui-label">Пароли доставчик (камаш 12 аломат)
+                            <input required name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password">
+                        </label>
+                        <button type="submit" class="courier-ui-button courier-button-accent w-full"><i class="fa-solid fa-user-plus mr-2"></i>Эҷоди ҳисоб</button>
+                    </form>
+                    <p id="courier-admin-message" class="courier-admin-note" role="status" aria-live="polite"></p>
+                </div>
+                <div class="courier-admin-box">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-black text-lg">Доставчикҳои сабтшуда</h3>
+                        <span id="courier-admin-count" class="courier-admin-number">0</span>
+                    </div>
+                    <div id="courier-admin-list" class="courier-admin-list">
+                        <p class="text-sm text-slate-400">Бор мешавад…</p>
+                    </div>
+                </div>
+            </div>
+            <div class="courier-admin-box mt-5">
+                <div class="flex flex-wrap justify-between items-start gap-3 mb-4">
+                    <div>
+                        <h3 class="font-black text-lg">Таъини фармоиш ба доставчик</h3>
+                        <p class="text-xs text-slate-400 mt-1">Доставчик танҳо фармоишҳои ба ӯ таъиншударо мебинад. Агар фармоиш дар роҳ бошад, аввал онро аз нав баррасӣ кунед.</p>
+                    </div>
+                    <span id="courier-admin-orders-count" class="courier-admin-number"></span>
+                </div>
+                <div id="courier-admin-orders" class="courier-admin-orders">
+                    <p class="text-sm text-slate-400">Фармоишҳо бор мешаванд…</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="customers-section" class="admin-section hidden bg-slate-900 p-6 rounded-3xl border border-slate-800">
+            <div class="mb-5 flex items-start justify-between gap-4">
+                <h2 class="text-lg font-black text-white"><i class="fa-solid fa-user-group text-amber-400 mr-2"></i>Рӯйхати клиентҳо</h2>
+                <button id="refresh-customers" type="button" class="shrink-0 px-3 py-2 rounded-xl border border-amber-500/40 text-amber-300 text-xs font-bold hover:bg-amber-500/10"><i class="fa-solid fa-rotate mr-1"></i>Навсозӣ</button>
+            </div>
+            <p class="text-xs text-slate-400 -mt-3 mb-5">Ном, рақами телефон, ҷои зист ва вақти бақайдгирӣ дар ин ҷо сабт мешаванд.</p>
+            <div id="customers-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <div id="support-notice" role="status" hidden>
+            <button id="support-notice-button" type="button">Паёми нав аз муштарӣ</button>
+        </div>
+        <section id="chat-section" class="admin-section hidden rounded-3xl border border-slate-800 bg-slate-900 p-5" aria-labelledby="support-heading">
+            <h2 id="support-heading" class="mb-4 text-lg font-black">Суҳбат бо муштариён</h2>
+            <div class="support-layout">
+                <aside aria-label="Суҳбатҳо">
+                    <div id="support-threads"></div>
+                    <button id="support-more-threads" type="button" hidden>Суҳбатҳои пешина</button>
+                </aside>
+                <div>
+                    <h3 id="support-title" class="font-bold">Суҳбатро интихоб кунед</h3>
+                    <button id="support-more-messages" type="button" hidden>Паёмҳои пешина</button>
+                    <div id="support-history" role="log" aria-label="Паёмҳои суҳбат"></div>
+                    <form id="support-form" hidden>
+                        <label for="support-message">Паём</label>
+                        <textarea id="support-message" maxlength="2000" rows="2"></textarea>
+                        <label for="support-photo">Акс (то 3 МБ)</label>
+                        <input id="support-photo" type="file" accept="image/jpeg,image/png,image/webp">
+                        <img id="support-preview" alt="Пешнамоиши акс" hidden>
+                        <button id="support-remove" type="button" hidden>Ҳазфи акс</button>
+                        <button id="support-send" type="submit">Фиристодан</button>
+                    </form>
+                    <p id="support-error" role="alert"></p>
+                </div>
+            </div>
+        </section>
+
+        <section id="reviews-section" class="admin-section hidden bg-slate-900 p-6 rounded-3xl border border-slate-800">
+            <div class="mb-5 flex items-start justify-between gap-4">
+                <div>
+                    <h2 class="text-lg font-black text-white"><i class="fa-solid fa-star text-amber-400 mr-2"></i>Отзывҳои муштариён</h2>
+                    <p class="text-xs text-slate-400 mt-1">Ҳамаи баҳоҳо ва фикрҳои муштариён дар ин ҷо нигоҳ дошта мешаванд.</p>
+                </div>
+                <button id="refresh-reviews" type="button" class="shrink-0 px-3 py-2 rounded-xl border border-amber-500/40 text-amber-300 text-xs font-bold hover:bg-amber-500/10"><i class="fa-solid fa-rotate mr-1"></i>Навсозӣ</button>
+            </div>
+            <div id="reviews-container" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+        </section>
+
+        <section id="reports-section" class="admin-section hidden bg-slate-900 p-6 rounded-3xl border border-slate-800">
+            <div class="mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <h2 class="text-lg font-black text-white"><i class="fa-solid fa-chart-line text-amber-400 mr-2"></i>Ҳисоботи фурӯш</h2>
+                    <p class="text-xs text-slate-400 mt-1">Фурӯш, даромад ва маҳсулоти серхарид барои ҳар рӯз.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <input id="report-date" type="date" class="rounded-xl bg-slate-800 border border-slate-700 p-2.5 text-xs text-white outline-none focus:border-amber-500">
+                    <button id="refresh-report" type="button" class="px-3 py-2.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-black hover:bg-amber-400"><i class="fa-solid fa-rotate mr-1"></i>Намоиш</button>
+                </div>
+            </div>
+            <div id="report-summary" class="grid grid-cols-2 lg:grid-cols-5 gap-3"></div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-5">
+                <div class="rounded-2xl border border-slate-800 bg-slate-950/50 p-4"><div class="flex justify-between items-center mb-3"><h3 class="text-sm font-black text-white">Маҳсулоти фурӯхташуда</h3><span id="report-date-label" class="text-[10px] text-slate-500"></span></div><div id="report-products" class="space-y-2"></div></div>
+                <div class="rounded-2xl border border-slate-800 bg-slate-950/50 p-4"><h3 class="text-sm font-black text-white mb-3">Тақсими заказҳо</h3><div id="report-statuses" class="space-y-2"></div></div>
+            </div>
+            <div class="rounded-2xl border border-slate-800 bg-slate-950/50 p-4 mt-5"><h3 class="text-sm font-black text-white mb-3">Таърихи рӯзҳои фурӯш</h3><div id="report-history" class="flex flex-wrap gap-2"></div></div>
+        </section>
+
+        <section id="sale-section" class="admin-section hidden bg-slate-900 p-6 rounded-3xl border border-slate-800">
+            <div class="mb-5">
+                <h2 class="text-lg font-black text-white"><i class="fa-solid fa-tag text-amber-400 mr-2"></i>Танзимоти аксия</h2>
+                <p class="text-xs text-slate-400 mt-1">Аксияи умумӣ ба хамаи маҳсулоти сайт гузошта мешавад. Фоизи хомӯш/фаъолро танзим кунед.</p>
+            </div>
+            <form id="sale-form" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <input name="title" placeholder="Номи аксия, масалан Аксияи махсус" class="rounded-xl bg-slate-800 border border-slate-700 p-3 text-sm text-white outline-none focus:border-amber-500">
+                <input name="badge" placeholder="Нишона, масалан Аксия" class="rounded-xl bg-slate-800 border border-slate-700 p-3 text-sm text-white outline-none focus:border-amber-500">
+                <input name="percent" type="number" min="0" max="100" step="1" placeholder="Фоиз (масалан 20)" class="rounded-xl bg-slate-800 border border-slate-700 p-3 text-sm text-white outline-none focus:border-amber-500">
+                <label class="flex items-center justify-between rounded-xl bg-slate-800 border border-slate-700 p-3 text-sm text-white"><span>Аксия фаъол бошад</span><input name="active" type="checkbox" class="h-4 w-4 accent-amber-500"></label>
+                <textarea name="description" rows="3" placeholder="Тавсифи аксия" class="md:col-span-2 w-full rounded-xl bg-slate-800 border border-slate-700 p-3 text-sm text-white outline-none focus:border-amber-500"></textarea>
+                <button type="submit" class="md:col-span-2 rounded-xl bg-amber-500 px-5 py-3 text-sm font-black text-slate-950 hover:bg-amber-400 transition-colors"><i class="fa-solid fa-save mr-2"></i>Сабт кардани аксия</button>
+            </form>
+            <p id="sale-message" class="text-xs mt-3 min-h-4"></p>
+        </section>
+
+        <section id="site-section" class="admin-section hidden bg-slate-900 p-6 rounded-3xl border border-slate-800">
+            <div class="mb-5">
+                <h2 class="text-lg font-black text-white"><i class="fa-solid fa-pen-to-square text-amber-400 mr-2"></i>Редактировать сайт</h2>
+                <p class="text-xs text-slate-400 mt-1">Номи сайт ва logo-и нав дар header-и истифодабаранда нишон дода мешаванд.</p>
+            </div>
+            <form id="site-form" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <input name="siteName" required placeholder="Номи сайт, масалан TFS" class="rounded-xl bg-slate-800 border border-slate-700 p-3 text-sm text-white outline-none focus:border-amber-500">
+                <input name="logoUrl" type="url" placeholder="URL-и logo (ихтиёрӣ; асли TFS намоён аст)" class="rounded-xl bg-slate-800 border border-slate-700 p-3 text-sm text-white outline-none focus:border-amber-500">
+                <button type="submit" class="md:col-span-2 rounded-xl bg-amber-500 px-5 py-3 text-sm font-black text-slate-950 hover:bg-amber-400 transition-colors"><i class="fa-solid fa-save mr-2"></i>Сабт кардан</button>
+            </form>
+            <p id="site-message" class="text-xs mt-3 min-h-4"></p>
+            <div class="mt-8 border-t border-slate-800 pt-6">
+                <h3 class="text-base font-black text-white"><i class="fa-solid fa-truck-fast text-amber-400 mr-2"></i>Нархи расонидан</h3>
+                <p class="text-xs text-slate-400 mt-1">Ҳисоб ва татбиқи ин нарх дар сервер анҷом мешавад.</p>
+                <form id="delivery-form" class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4">
+                    <label class="text-xs font-bold text-slate-300">Пардохти расонидан (сомонӣ)
+                        <input name="fee" type="number" min="0" step="0.01" required class="payment-field mt-2">
+                    </label>
+                    <label class="text-xs font-bold text-slate-300">Ҳадди расонидани ройгон (сомонӣ)
+                        <input name="freeDeliveryThreshold" type="number" min="0" step="0.01" placeholder="Холӣ = ғайрифаъол" class="payment-field mt-2">
+                    </label>
+                    <button type="submit" class="md:col-span-2 rounded-xl bg-amber-500 px-5 py-3 text-sm font-black text-slate-950 hover:bg-amber-400 transition-colors"><i class="fa-solid fa-save mr-2"></i>Сабт кардани нархи расонидан</button>
+                </form>
+                <p id="delivery-message" class="text-xs mt-3 min-h-4"></p>
+            </div>
+            <div class="mt-8 border-t border-slate-800 pt-6">
+                <h3 class="text-base font-black text-white"><i class="fa-regular fa-clock text-amber-400 mr-2"></i>Соатҳои қабули фармоиш</h3>
+                <p class="text-xs text-slate-400 mt-2">Вақти Душанбе. То фаъол кардан, қабули фармоишҳо маҳдуд намешавад. Вақти шабона (масалан 20:00–02:00) низ кор мекунад.</p>
+                <form id="business-hours-form" class="mt-4 grid gap-4">
+                    <label class="text-xs font-bold text-slate-200"><input name="enabled" type="checkbox" class="mr-2"> Қабули фармоишро бо ҷадвали корӣ маҳдуд кардан</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="text-xs text-slate-300">Кушодан <input class="payment-field mt-2" name="open" type="time" value="09:00" required></label>
+                        <label class="text-xs text-slate-300">Бастан <input class="payment-field mt-2" name="close" type="time" value="22:00" required></label>
+                    </div>
+                    <fieldset class="flex flex-wrap gap-3 text-xs text-slate-300">
+                        <legend class="mb-2 font-bold">Рӯзҳои корӣ</legend>
+                        <label><input type="checkbox" name="day" value="1" checked> Ду</label>
+                        <label><input type="checkbox" name="day" value="2" checked> Се</label>
+                        <label><input type="checkbox" name="day" value="3" checked> Чор</label>
+                        <label><input type="checkbox" name="day" value="4" checked> Панҷ</label>
+                        <label><input type="checkbox" name="day" value="5" checked> Ҷум</label>
+                        <label><input type="checkbox" name="day" value="6" checked> Шан</label>
+                        <label><input type="checkbox" name="day" value="0" checked> Якш</label>
+                    </fieldset>
+                    <button type="submit" class="rounded-xl bg-amber-500 px-5 py-3 text-xs font-black text-slate-950 hover:bg-amber-400">Сабт кардани соатҳои корӣ</button>
+                </form>
+                <p id="business-hours-message" role="status" class="mt-3 text-xs text-slate-400"></p>
+            </div>
+            <div class="mt-8 border-t border-slate-800 pt-6" id="admin-promos">
+                <div class="flex items-center justify-between gap-3">
+                    <div><h3 class="text-base font-black text-white"><i class="fa-solid fa-tags text-amber-400 mr-2"></i>Промокодҳо</h3>
+                    <p class="mt-1 text-xs text-slate-400">Промокод ба ҷойи аксияи умумӣ татбиқ мешавад; тахфифҳо ҷамъ намешаванд.</p></div>
+                    <button id="admin-promo-refresh" type="button" class="rounded-xl border border-slate-700 px-3 py-2 text-xs text-amber-300">Навсозӣ</button>
+                </div>
+                <form id="admin-promo-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
+                    <label class="text-xs text-slate-300">Рамз (4–24 аломат)
+                        <input type="text" name="code" maxlength="24" pattern="[A-Za-z0-9_-]{4,24}" placeholder="BURGER10" class="payment-field mt-2 uppercase" required>
+                    </label>
+                    <label class="text-xs text-slate-300">Тахфиф (%) <input type="number" name="percent" min="1" max="50" step="1" value="10" class="payment-field mt-2" required></label>
+                    <label class="text-xs text-slate-300">Аз маблағ (сомонӣ) <input type="number" name="minSubtotal" min="0" max="100000" step="0.01" value="0" class="payment-field mt-2" required></label>
+                    <label class="text-xs text-slate-300">То сана (ихтиёрӣ) <input type="date" name="expiresOn" class="payment-field mt-2"></label>
+                    <label class="text-xs font-bold text-slate-200"><input name="active" type="checkbox" checked class="mr-2"> Промокод фаъол бошад</label>
+                    <button type="submit" class="rounded-xl bg-amber-500 px-5 py-3 text-xs font-black text-slate-950 hover:bg-amber-400">Сабт кардани промокод</button>
+                </form>
+                <p id="admin-promo-message" role="status" class="mt-3 text-xs"></p>
+                <div id="admin-promo-list" class="grid grid-cols-1 lg:grid-cols-2 gap-3 mt-4"></div>
+            </div>
+        </section>
+
+
+        <section id="admin-security-section" class="admin-section hidden rounded-3xl border border-slate-800 bg-slate-900 p-6">
+            <h2 class="text-xl font-black text-white"><i class="fa-solid fa-shield-halved text-amber-400 mr-2"></i>Амнияти админ — 2FA</h2>
+            <p class="text-sm text-slate-400 mt-3">Пас аз фаъолсозӣ барои воридшавӣ парол ва рамзи Google Authenticator ё Microsoft Authenticator лозим мешавад. Рамзҳои эҳтиётиро офлайн нигоҳ доред.</p>
+            <p id="admin-2fa-state" class="text-sm font-extrabold text-amber-300 mt-4"></p>
+            <p id="admin-2fa-config" class="text-xs text-amber-300 mt-2"></p>
+            <form id="admin-2fa-setup-form" class="space-y-3 mt-5 max-w-lg">
+                <label class="block text-xs text-slate-300">Пароли ҳозираи админ
+                    <input name="password" type="password" autocomplete="current-password" required class="payment-field mt-2"></label>
+                <button type="submit" class="rounded-xl bg-amber-500 px-5 py-3 text-xs font-black text-slate-950">Оғози фаъолсозии 2FA</button>
+            </form>
+            <div class="my-4 max-w-xl break-all text-xs text-amber-200" id="admin-2fa-secret"></div>
+            <div class="max-w-xl break-all text-xs text-slate-400" id="admin-2fa-uri"></div>
+            <form id="admin-2fa-confirm-form" class="hidden max-w-lg space-y-3 mt-5">
+                <label class="block text-xs text-slate-300">Рамзи 6-рақама аз Authenticator
+                    <input name="code" maxlength="6" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required class="payment-field mt-2"></label>
+                <button type="submit" class="rounded-xl bg-amber-500 px-5 py-3 text-xs font-black text-slate-950">Тасдиқ ва фаъол кардан</button>
+            </form>
+            <div class="mt-4 space-y-2" id="admin-2fa-recovery"></div>
+            <form id="admin-2fa-disable-form" class="hidden max-w-lg space-y-3 mt-5">
+                <label class="block text-xs text-slate-300">Пароли админ
+                    <input name="password" type="password" autocomplete="current-password" required class="payment-field mt-2"></label>
+                <label class="block text-xs text-slate-300">Рамзи 2FA ё эҳтиётӣ
+                    <input name="code" type="text" autocomplete="one-time-code" required class="payment-field mt-2"></label>
+                <button type="submit" class="rounded-xl border border-red-400 px-5 py-3 text-xs font-black text-red-300">Ғайрифаъол кардани 2FA</button>
+            </form>
+            <p id="admin-2fa-message" role="status" class="text-xs mt-3"></p>
+        </section>
+
+        <section id="background-section" class="admin-section hidden bg-slate-900 p-6 rounded-3xl border border-slate-800">
+            <div class="mb-6">
+                <p style="font-weight:900;color:#f2bd8e;letter-spacing:.12em;font-size:11px">GLASSMORPHISM • PERSONALIZATION</p>
+                <h2 class="text-2xl font-black mt-2"><i class="fa-solid fa-photo-film mr-2" style="color:#ffcb97"></i>Фони панели админ</h2>
+                <p class="text-sm mt-2 text-slate-400">Акс ё видеоро бо сифати аслӣ ва бе хирагӣ нишон деҳ; баъд худат метавонед хирагӣ, тирагӣ ва андозаи онро танзим кунӣ.</p>
+            </div>
+            <div class="admin-bg-setup">
+                <div>
+                    <div id="admin-background-preview" class="admin-background-preview" aria-label="Пешнамоиши фон">
+                        <div class="admin-bg-placeholder">Ҳоло фон интихоб нашудааст.</div>
+                    </div>
+                    <p id="admin-bg-current" class="admin-bg-name mt-3">Маълумот бор мешавад…</p>
+                </div>
+                <div>
+                    <form id="admin-background-form">
+                        <label for="admin-bg-input" class="admin-bg-field">Акс ё видеои нав интихоб кун</label>
+                        <input id="admin-bg-input" name="background" class="admin-bg-file payment-field" type="file"
+                          accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" required>
+                        <p class="admin-bg-help mt-2">JPG / PNG / WebP то 8 МБ. MP4 / WebM то 18 МБ. Барои видео файли кӯтоҳи беовоз беҳтар аст.</p>
+                        <label class="admin-bg-field" for="admin-bg-blur">Хирагии фон (Blur):
+                            <strong id="admin-bg-blur-text" style="color:#f7c99b">0 px — тоза</strong>
+                        </label>
+                        <input id="admin-bg-blur" type="range" min="0" max="24" step="1" value="0"
+                            aria-label="Хирагии фон">
+                        <p class="admin-bg-help">0 px — фон комилан тоза. Ба рост кашӣ, фон тадриҷан хира мешавад.</p>
+                        <label class="admin-bg-field" for="admin-bg-overlay">Тирагии фон (равшанӣ):
+                            <strong id="admin-bg-overlay-text" style="color:#f7c99b">0%</strong>
+                        </label>
+                        <input id="admin-bg-overlay" type="range" min="0" max="85" step="1" value="0"
+                            aria-label="Тирагии фон">
+                        <p class="admin-bg-help">0% — ранги аслии акс ё видео. Ба рост кашӣ, фон тира мешавад.</p>
+                        <label class="admin-bg-field" for="admin-bg-fit">Чӣ тавр акс ё видео ҷойгир шавад?</label>
+                        <select id="admin-bg-fit" class="payment-field" aria-label="Андозаи намоиши фон">
+                            <option value="cover">Пур кардани экран (канорҳо бурида мешаванд)</option>
+                            <option value="contain">Тамоми акс ё видео (бе буридан)</option>
+                        </select>
+                        <div class="admin-bg-actions mt-5">
+                            <button id="admin-bg-submit" type="submit"><i class="fa-solid fa-upload mr-2"></i>Фонро гузоштан</button>
+                            <button id="admin-bg-opacity-save" type="button"><i class="fa-solid fa-sliders mr-2"></i>Танзимотро сабт кардан</button>
+                            <button id="admin-bg-clear" type="button"><i class="fa-solid fa-trash mr-2"></i>Фонро пок кардан</button>
+                        </div>
+                        <p id="admin-background-message" role="status" aria-live="polite" class="mt-3"></p>
+                    </form>
+                </div>
+            </div>
+            <div class="mt-6 rounded-2xl border border-white/20 bg-white/10 p-4">
+                <p class="text-xs leading-relaxed text-slate-300"><i class="fa-solid fa-lock mr-2" style="color:#bcebbf"></i>Фон танҳо дар панели админ истифода мешавад. Файл дар PostgreSQL нигоҳ дошта мешавад; ба муштариёни барномаи мобилӣ намоён нест. Вақте барнома дар замина аст, видео таваққуф мекунад.</p>
+            </div>
+        </section>
+
+        <section id="social-section" class="admin-section hidden bg-slate-900 p-6 rounded-3xl border border-slate-800">
+            <div class="mb-5">
+                <h2 class="text-lg font-black text-white"><i class="fa-solid fa-share-nodes text-amber-400 mr-2"></i>Пайвастҳои иҷтимоӣ</h2>
+                <p class="text-xs text-slate-400 mt-1">Ин link-ҳо дар footer-и сайти истифодабаранда истифода мешаванд.</p>
+            </div>
+            <form id="social-form" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <input name="instagram" required type="url" placeholder="Instagram URL" class="rounded-xl bg-slate-800 border border-slate-700 p-3 text-sm text-white outline-none focus:border-amber-500">
+                <input name="whatsapp" required type="url" placeholder="WhatsApp URL" class="rounded-xl bg-slate-800 border border-slate-700 p-3 text-sm text-white outline-none focus:border-amber-500">
+                <input name="telegram" required type="url" placeholder="Telegram URL" class="rounded-xl bg-slate-800 border border-slate-700 p-3 text-sm text-white outline-none focus:border-amber-500">
+                <button type="submit" class="md:col-span-3 rounded-xl bg-amber-500 px-5 py-3 text-sm font-black text-slate-950 hover:bg-amber-400 transition-colors"><i class="fa-solid fa-save mr-2"></i>Сабт кардани link-ҳо</button>
+            </form>
+            <p id="social-message" class="text-xs mt-3 min-h-4"></p>
+        </section>
+
+        <section id="cash-section" class="admin-section hidden bg-slate-900 p-6 rounded-3xl border border-slate-800">
+            <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+                <div>
+                    <h2 class="text-lg font-black text-white"><i class="fa-solid fa-cash-register text-amber-400 mr-2"></i>Кассаи нақдӣ</h2>
+                    <p class="mt-2 text-xs text-slate-400 max-w-2xl">Танҳо фармоишҳои нақдии расонидашуда. «Расонида шуд» маънои гирифтани пулро надорад. Админ пас аз воқеан гирифтани нақд аз доставчик қабулро алоҳида тасдиқ мекунад.</p>
+                </div>
+                <button id="cash-admin-refresh" type="button" class="rounded-xl border border-amber-500/40 px-4 py-2.5 text-xs font-bold text-amber-300">Навсозӣ</button>
+            </div>
+            <div id="cash-admin-summary" class="grid grid-cols-2 xl:grid-cols-4 gap-3 mb-5"></div>
+            <p id="cash-admin-message" role="status" class="text-xs mt-3 mb-4"></p>
+            <div id="cash-admin-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+        </section>
+
+        <section id="payment-history-section" class="admin-section hidden bg-slate-900 p-6 rounded-3xl border border-slate-800">
+            <div class="mb-5 flex flex-wrap items-start justify-between gap-4">
+                <div>
+                    <h2 class="text-lg font-black text-white"><i class="fa-solid fa-credit-card text-amber-400 mr-2"></i>Пардохтҳо</h2>
+                    <p class="text-xs text-slate-400 mt-1">Ҷустуҷӯ бо рақами фармоиш, телефон ё invoice; маълумоти махфии провайдер нишон дода намешавад.</p>
+                </div>
+                <button id="refresh-admin-payments" type="button" class="shrink-0 rounded-xl border border-amber-500/40 px-3 py-2 text-xs font-bold text-amber-300 hover:bg-amber-500/10"><i class="fa-solid fa-rotate mr-1"></i>Навсозӣ</button>
+            </div>
+            <div id="admin-payment-summary" class="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                <p class="col-span-full text-xs text-slate-400">Маълумоти пардохтҳо бор нашудааст.</p>
+            </div>
+            <div id="admin-payment-providers" class="mb-5 flex flex-wrap gap-2"></div>
+            <form id="admin-payment-search" class="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_12rem_auto]">
+                <input name="q" maxlength="120" placeholder="Рақами фармоиш, телефон ё invoice" aria-label="Ҷустуҷӯи пардохт" class="payment-field">
+                <select name="status" aria-label="Филтри статуси пардохт" class="payment-field">
+                    <option value="ALL">Ҳамаи статусҳо</option>
+                    <option value="PAID">Пардохтшуда</option>
+                    <option value="PENDING">Интизор</option>
+                    <option value="FAILED">Ноком</option>
+                    <option value="CANCELLED">Бекоршуда</option>
+                    <option value="EXPIRED">Муҳлаташ гузашта</option>
+                    <option value="REFUNDED">Баргардонида</option>
+                </select>
+                <button type="submit" class="rounded-xl bg-amber-500 px-5 py-2 text-xs font-black text-slate-950 hover:bg-amber-400">Ҷустуҷӯ</button>
+            </form>
+            <p id="admin-payment-message" role="status" class="mb-3 min-h-5 text-xs text-slate-400"></p>
+            <div class="overflow-x-auto rounded-2xl border border-slate-800">
+                <table class="w-full min-w-[850px] text-left text-xs">
+                    <thead class="bg-slate-950 text-slate-400">
+                        <tr><th class="p-3">Фармоиш</th><th class="p-3">Муштарӣ</th><th class="p-3">Провайдер / invoice</th><th class="p-3">Маблағ</th><th class="p-3">Статус</th><th class="p-3">Сана</th></tr>
+                    </thead>
+                    <tbody id="admin-payments-body" class="divide-y divide-slate-800">
+                        <tr><td colspan="6" class="p-5 text-center text-slate-500">Пардохтҳо ҳоло бор нашудаанд.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="advertisements-section" class="admin-section hidden bg-slate-900 p-6 rounded-3xl border border-slate-800">
+            <div class="mb-5">
+                <h2 class="text-lg font-black text-white"><i class="fa-solid fa-bullhorn text-amber-400 mr-2"></i>Идоракунии реклама</h2>
+                <p class="text-xs text-slate-400 mt-1">Реклама дар болои сайти муштарӣ намоиш мешавад. Агар муҳлат интихоб нашавад, реклама барои 30 рӯз нашр мешавад. JPG, PNG, WebP ва GIF то 8 МБ; MP4/WebM то 20 МБ. Барои видео 30 сония тавсия мешавад.</p>
+            </div>
+            <form id="advertisement-form" class="mb-6 grid grid-cols-1 gap-3 rounded-2xl border border-slate-800 bg-slate-950/50 p-4 md:grid-cols-2">
+                <input name="id" type="hidden">
+                <input name="title" required maxlength="100" placeholder="Номи реклама" class="payment-field">
+                <label class="text-xs text-slate-300">Афзалият
+                    <input name="priority" type="number" value="0" min="-10000" max="10000" step="1" required class="payment-field mt-2">
+                </label>
+                <label class="text-xs text-slate-300">Ҳолати нашр
+                    <select name="active" class="payment-field mt-2"><option value="true">Фаъол</option><option value="false">Ғайрифаъол</option></select>
+                </label>
+                <label class="text-xs text-slate-300">Оғоз (вақти дастгоҳ)
+                    <input name="startsAt" type="datetime-local" step="1" class="payment-field mt-2">
+                </label>
+                <label class="text-xs text-slate-300">Анҷом (вақти дастгоҳ)
+                    <input name="expiresAt" type="datetime-local" step="1" class="payment-field mt-2">
+                </label>
+                <input name="buttonText" maxlength="40" placeholder="Матни тугма (масалан: Харидан)" value="Бештар фаҳм" class="payment-field">
+                <textarea name="description" maxlength="400" rows="3" placeholder="Шарҳи кӯтоҳи реклама" class="payment-field md:col-span-2"></textarea>
+                <input name="linkUrl" type="url" maxlength="2048" placeholder="Пайванди гузариш (ихтиёрӣ, https://...)" class="payment-field md:col-span-2">
+                <label class="md:col-span-2 text-xs text-slate-300">URL-и мустақими акс ё видео (ё аз поён файл интихоб кунед)
+                  <input name="mediaUrl" type="url" maxlength="2048" placeholder="https://...jpg, png, webp, gif, mp4" class="payment-field mt-2">
+                </label>
+                <label class="md:col-span-2 text-xs text-slate-300">Навъи медиа аз URL
+                  <select name="mediaKind" class="payment-field mt-2"><option value="image">Акс</option><option value="video">Видео (MP4/WebM)</option></select>
+                </label>
+                <div class="block text-xs font-bold text-slate-300 md:col-span-2">
+                    <span>Акс/GIF ё видеои MP4/WebM</span>
+                    <span class="mt-2 flex flex-wrap items-center gap-3">
+                        <input id="advertisement-media-input" name="media" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" class="peer sr-only">
+                        <label for="advertisement-media-input" class="inline-flex min-h-11 cursor-pointer items-center rounded-xl bg-amber-500 px-4 py-2 text-sm font-black text-slate-950 hover:bg-amber-400 peer-focus-visible:ring-2 peer-focus-visible:ring-amber-300">
+                            <i class="fa-solid fa-folder-open mr-2"></i>Интихоби файл
+                        </label>
+                        <span id="advertisement-media-filename" class="text-xs font-normal text-slate-400" aria-live="polite">Файл интихоб нашудааст</span>
+                    </span>
+                </div>
+                <div id="advertisement-media-preview" class="hidden max-h-64 overflow-hidden rounded-xl border border-slate-700 bg-black md:col-span-2"></div>
+                <div class="flex flex-wrap gap-2 md:col-span-2">
+                    <button id="advertisement-submit" type="submit" class="rounded-xl bg-amber-500 px-5 py-3 text-sm font-black text-slate-950"><i class="fa-solid fa-save mr-2"></i>Сабти реклама</button>
+                    <button id="advertisement-cancel-edit" type="button" class="hidden rounded-xl border border-slate-700 px-5 py-3 text-sm font-bold text-slate-300">Бекор кардан</button>
+                </div>
+            </form>
+            <p id="advertisement-message" role="status" class="mb-4 min-h-5 text-xs text-slate-400"></p>
+            <div id="advertisements-list" class="grid grid-cols-1 gap-4 lg:grid-cols-2"></div>
+        </section>
+
+        <section id="payments-section" class="admin-section hidden bg-slate-900 p-6 rounded-3xl border border-slate-800">
+            <div class="mb-5">
+                <h2 class="text-lg font-black text-white"><i class="fa-solid fa-credit-card text-amber-400 mr-2"></i>Реквизитҳои пардохт</h2>
+                <p class="text-xs text-slate-400 mt-1">Рақами ҳамён ё картаеро ворид кунед, ки клиент ҳангоми checkout мебинад.</p>
+            </div>
+            <form id="payments-form" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div class="rounded-2xl border border-slate-800 bg-slate-950/50 p-4 space-y-2"><label class="flex justify-between text-sm font-black text-white"><span>Alif Pay</span><input name="alif.active" type="checkbox" class="accent-amber-500"></label><input name="alif.number" placeholder="Рақами ҳамён" class="payment-field"><input name="alif.card" placeholder="Рақами карта" class="payment-field"><input name="alif.link" type="url" placeholder="Link-и кушодани Alif" class="payment-field"><input name="alif.note" placeholder="Шарҳи кӯтоҳ" class="payment-field"></div>
+                    <div class="rounded-2xl border border-slate-800 bg-slate-950/50 p-4 space-y-2"><label class="flex justify-between text-sm font-black text-white"><span>Eskhata Online</span><input name="eskhata.active" type="checkbox" class="accent-amber-500"></label><input name="eskhata.number" placeholder="Рақами ҳамён" class="payment-field"><input name="eskhata.card" placeholder="Рақами карта" class="payment-field"><input name="eskhata.link" type="url" placeholder="Link-и кушодани Eskhata" class="payment-field"><input name="eskhata.note" placeholder="Шарҳи кӯтоҳ" class="payment-field"></div>
+                    <div class="rounded-2xl border border-slate-800 bg-slate-950/50 p-4 space-y-2"><label class="flex justify-between text-sm font-black text-white"><span>Dushanbe City</span><input name="dushanbe.active" type="checkbox" class="accent-amber-500"></label><input name="dushanbe.number" placeholder="Рақами ҳамён" class="payment-field"><input name="dushanbe.card" placeholder="Рақами карта" class="payment-field"><input name="dushanbe.link" type="url" placeholder="Link-и кушодани Dushanbe City" class="payment-field"><input name="dushanbe.note" placeholder="Шарҳи кӯтоҳ" class="payment-field"></div>
+                </div>
+                <button type="submit" class="w-full rounded-xl bg-amber-500 px-5 py-3 text-sm font-black text-slate-950"><i class="fa-solid fa-save mr-2"></i>Сабт кардани реквизитҳо</button>
+            </form>
+            <p id="payments-message" class="text-xs mt-3 min-h-4"></p>
+        </section>
+
+        <section id="add-product-section" class="admin-section hidden bg-slate-900 p-6 rounded-3xl border border-slate-800">
+            <div class="mb-5">
+                <h2 class="text-lg font-black text-white"><i class="fa-solid fa-plus-circle text-amber-400 mr-2"></i>Илова кардани маҳсулот</h2>
+                <p class="text-xs text-slate-400 mt-1">Маҳсулот ва сурат пас аз сабт дар барномаи муштарӣ ва вебсайти рекламавии TFS пайдо мешаванд.</p>
+            </div>
+            <form id="product-form" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                <input name="name" required placeholder="Номи маҳсулот" class="rounded-xl bg-slate-800 border border-slate-700 p-3 text-sm text-white outline-none focus:border-amber-500">
+                <input name="image" type="text" inputmode="url" placeholder="https://... ё акси боршуда" class="rounded-xl bg-slate-800 border border-slate-700 p-3 text-sm text-white outline-none focus:border-amber-500">
+                <label class="md:col-span-2 text-xs text-slate-300">Ё акси маҳсулотро аз компютер/телефон интихоб кунед (то 8 МБ)
+                  <input id="product-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="payment-field mt-2">
+                </label>
+                <input name="price" required type="number" min="0" step="0.01" placeholder="Нарх (сомонӣ)" class="rounded-xl bg-slate-800 border border-slate-700 p-3 text-sm text-white outline-none focus:border-amber-500">
+                <select name="category" class="rounded-xl bg-slate-800 border border-slate-700 p-3 text-sm text-white outline-none focus:border-amber-500">
+                    <option value="burgers">Бургерҳо</option><option value="pizza">Питтса</option><option value="snacks">Снакҳо</option><option value="drinks">Нӯшокиҳо</option><option value="combo">Комбо</option>
+                </select>
+                <input name="description" placeholder="Тавсифи кӯтоҳ (ихтиёрӣ)" class="md:col-span-2 rounded-xl bg-slate-800 border border-slate-700 p-3 text-sm text-white outline-none focus:border-amber-500">
+                <button type="submit" class="rounded-xl bg-amber-500 px-5 py-3 text-sm font-black text-slate-950 hover:bg-amber-400 transition-colors"><i class="fa-solid fa-save mr-2"></i>Сабт кардан</button>
+            </form>
+            <p id="product-message" class="text-xs mt-3 min-h-4"></p>
+        </section>
+
+        <section id="products-section" class="admin-section hidden bg-slate-900 p-6 rounded-3xl border border-slate-800">
+            <h2 class="text-lg font-black text-white mb-4"><i class="fa-solid fa-utensils text-amber-400 mr-2"></i>Маҳсулотҳои админ</h2>
+            <div id="products-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        </section>
+
+        <section id="kitchen-section" class="admin-section hidden rounded-3xl border border-slate-800 bg-slate-900 p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div>
+                    <h2 class="text-xl font-black text-white"><i class="fa-solid fa-fire-burner text-amber-400 mr-2"></i>Экрани ошхона</h2>
+                    <p class="text-xs text-slate-400 mt-2">Фармоишҳои қабулшуда, дар тайёркунӣ ва интизори қабул. Ҷадвал ҳар 12 сония нав мешавад.</p>
+                </div>
+                <button type="button" id="kitchen-refresh" class="rounded-xl bg-amber-500 px-4 py-3 text-xs font-extrabold text-slate-950">Навсозӣ</button>
+            </div>
+            <p id="kitchen-message" class="text-xs text-slate-400 mb-4" role="status"></p>
+            <div id="kitchen-orders" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- Orders: convenient search and status filter without changing existing actions -->
+        <section id="orders-section" class="admin-section hidden">
+            <div class="admin-orders-heading">
+                <div><h2>Фармоишҳои муштариён</h2><p id="admin-orders-count" style="font-size:12px;color:#819287;margin-top:4px">Бор мешавад…</p></div>
+                <div class="admin-orders-filter">
+                    <input id="admin-order-search" type="search" placeholder="Ҷустуҷӯи ном, рақам…" aria-label="Ҷустуҷӯи фармоиш" class="rounded-xl px-3 py-2 text-xs">
+                    <select id="admin-order-status" aria-label="Филтр аз рӯйи ҳолат" class="rounded-xl px-3 py-2 text-xs">
+                        <option value="all">Ҳамаи ҳолатҳо</option>
+                        <option value="Нав">Нав</option>
+                        <option value="Қабул шуд">Қабул шуд</option>
+                        <option value="Дар тайёркунӣ">Дар тайёркунӣ</option>
+                        <option value="Омода барои гирифтан">Омода барои гирифтан</option>
+                        <option value="Дар роҳ">Дар роҳ</option>
+                        <option value="Расонида шуд">Расонида шуд</option>
+                        <option value="Бекор шуд">Бекор шуд</option>
+                    </select>
+                </div>
+            </div>
+            <div id="orders-container"><!-- Фармоишҳо --> </div>
+        </section>
+    </div>
+
+    <section id="admin-credentials-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 p-4 backdrop-blur-md" aria-hidden="true">
+        <form id="admin-credentials-form" class="admin-glass w-full max-w-md space-y-4 rounded-3xl p-7">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-black text-amber-400">Маълумоти админ</h2>
+                    <p class="mt-2 text-xs text-slate-400">Номи корбар ё пароли навро сабт кунед. Барои тасдиқ пароли ҷориро ворид намоед.</p>
+                </div>
+                <button id="admin-credentials-close" type="button" class="text-2xl text-slate-400" aria-label="Пӯшидан">×</button>
+            </div>
+            <label class="block text-xs font-bold text-slate-300">Номи корбари нав
+                <input name="username" autocomplete="username" required class="payment-field mt-2">
+            </label>
+            <label class="block text-xs font-bold text-slate-300">Пароли ҷорӣ
+                <input name="currentPassword" type="password" autocomplete="current-password" required class="payment-field mt-2">
+            </label>
+            <label class="block text-xs font-bold text-slate-300">Пароли нав
+                <input name="newPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" required class="payment-field mt-2">
+            </label>
+            <label class="block text-xs font-bold text-slate-300">Такрори пароли нав
+                <input name="confirmPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" required class="payment-field mt-2">
+            </label>
+            <button type="submit" class="w-full rounded-xl bg-amber-500 px-5 py-3 text-sm font-black text-slate-950">Сабт кардан</button>
+            <p id="admin-credentials-message" role="status" class="min-h-5 text-xs text-red-400"></p>
+        </form>
+    </section>
+
+    <section id="edit-product-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 p-4 backdrop-blur-md" aria-hidden="true">
+        <div class="admin-glass w-full max-w-lg space-y-4 rounded-3xl p-7 border border-slate-800 bg-slate-900">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-black text-amber-400"><i class="fa-solid fa-pen-to-square mr-2"></i>Таҳрири маҳсулот</h2>
+                    <p class="mt-1 text-xs text-slate-400">Сурат (расим), нарх ва дигар маълумоти маҳсулотро иваз намоед.</p>
+                </div>
+                <button id="edit-product-close" type="button" class="text-2xl text-slate-400 hover:text-white" aria-label="Пӯшидан">×</button>
+            </div>
+            <form id="edit-product-form" class="space-y-3">
+                <input type="hidden" id="edit-product-id" name="id">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">Номи маҳсулот</label>
+                    <input id="edit-product-name" name="name" required placeholder="Номи маҳсулот" class="w-full rounded-xl bg-slate-800 border border-slate-700 p-3 text-sm text-white outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">URL-и сурат (расим)</label>
+                    <input id="edit-product-image" name="image" type="text" inputmode="url" placeholder="https://... ё акси боршуда" class="w-full rounded-xl bg-slate-800 border border-slate-700 p-3 text-sm text-white outline-none focus:border-amber-500">
+                    <label class="block text-xs text-slate-300 mt-2">Ё акси нав интихоб кунед (то 8 МБ)
+                      <input id="edit-product-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="payment-field mt-1">
+                    </label>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">Нарх (сомонӣ)</label>
+                        <input id="edit-product-price" name="price" required type="number" min="0" step="0.01" placeholder="45" class="w-full rounded-xl bg-slate-800 border border-slate-700 p-3 text-sm text-white outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">Категория</label>
+                        <select id="edit-product-category" name="category" class="w-full rounded-xl bg-slate-800 border border-slate-700 p-3 text-sm text-white outline-none focus:border-amber-500">
+                            <option value="burgers">Бургерҳо</option>
+                            <option value="pizza">Питтса</option>
+                            <option value="snacks">Снакҳо</option>
+                            <option value="drinks">Нӯшокиҳо</option>
+                            <option value="combo">Комбо</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">Тавсифи кӯтоҳ</label>
+                    <input id="edit-product-description" name="description" placeholder="Тавсифи маҳсулот" class="w-full rounded-xl bg-slate-800 border border-slate-700 p-3 text-sm text-white outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">Нишона (Тег)</label>
+                    <input id="edit-product-tag" name="tag" placeholder="Нав / Бестселлер / Машҳур" class="w-full rounded-xl bg-slate-800 border border-slate-700 p-3 text-sm text-white outline-none focus:border-amber-500">
+                </div>
+                <p id="edit-product-message" class="text-xs mt-2 min-h-4"></p>
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" id="edit-product-cancel" class="rounded-xl border border-slate-700 bg-slate-800 px-5 py-2.5 text-sm font-bold text-slate-300 hover:bg-slate-700">Бекор кардан</button>
+                    <button type="submit" id="edit-product-submit" class="rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-black text-slate-950 hover:bg-amber-400"><i class="fa-solid fa-save mr-2"></i>Сабт кардан</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <script src="/admin-support-chat.js"></script>
+    <script src="/admin-advertisements.js"></script>
+    <script src="/admin-order-alerts-core.js"></script>
+    <script src="/admin-order-alerts.js"></script>
+    <script src="/admin-analytics-core.js"></script>
+    <script src="/admin-dashboard.js"></script>
+    <script src="/admin-background-ui.js"></script>
+    <script src="/admin-couriers.js"></script>
+    <script src="/admin-promo-ui.js"></script>
+    <script src="/admin-kitchen.js"></script>
+    <script src="/admin-cash-ui.js"></script>
+    <link rel="icon" href="/branding/tfs-customer.webp" type="image/webp">
+    <script src="/admin-two-factor-ui.js"></script>
+    <script>
+        const API_BASE = '/api';
+        const ORDERS_API_URL = `${API_BASE}/orders`;
+        const CUSTOMERS_API_URL = `${API_BASE}/customers`;
+        const REVIEWS_API_URL = `${API_BASE}/admin/reviews`;
+        const REPORTS_API_URL = `${API_BASE}/reports`;
+        const ADMIN_PAYMENTS_API_URL = `${API_BASE}/admin/payments`;
+        const productsApiUrl = `${API_BASE}/products`;
+        const ordersContainer = document.getElementById('orders-container');
+        const productForm = document.getElementById('product-form');
+        const productMessage = document.getElementById('product-message');
+        const socialForm = document.getElementById('social-form');
+        const socialMessage = document.getElementById('social-message');
+        const paymentsForm = document.getElementById('payments-form');
+        const paymentsMessage = document.getElementById('payments-message');
+        const settingsApiUrl = `${API_BASE}/settings`;
+        const siteForm = document.getElementById('site-form');
+        const siteMessage = document.getElementById('site-message');
+        const deliveryForm = document.getElementById('delivery-form');
+        const businessHoursForm = document.getElementById('business-hours-form');
+        const businessHoursMessage = document.getElementById('business-hours-message');
+        const deliveryMessage = document.getElementById('delivery-message');
+        const saleForm = document.getElementById('sale-form');
+        const saleMessage = document.getElementById('sale-message');
+        const customersContainer = document.getElementById('customers-container');
+        const reviewsContainer = document.getElementById('reviews-container');
+        const reportDate = document.getElementById('report-date');
+        const reportSummary = document.getElementById('report-summary');
+        const reportProducts = document.getElementById('report-products');
+        const reportStatuses = document.getElementById('report-statuses');
+        const reportHistory = document.getElementById('report-history');
+        const reportDateLabel = document.getElementById('report-date-label');
+        const adminPaymentSummary = document.getElementById('admin-payment-summary');
+        const adminPaymentProviders = document.getElementById('admin-payment-providers');
+        const adminPaymentSearch = document.getElementById('admin-payment-search');
+        const adminPaymentMessage = document.getElementById('admin-payment-message');
+        const adminPaymentsBody = document.getElementById('admin-payments-body');
+        const advertisements = window.bindAdvertisements({ apiBase: API_BASE, escapeHtml });
+        const adminLogin = document.getElementById('admin-login');
+        const adminLoginForm = document.getElementById('admin-login-form');
+        const adminLoginMessage = document.getElementById('admin-login-message');
+        const adminShell = document.getElementById('admin-shell');
+        const adminLogout = document.getElementById('admin-logout');
+        const adminCredentialsOpen = document.getElementById('admin-credentials-open');
+        const adminCredentialsModal = document.getElementById('admin-credentials-modal');
+        const adminCredentialsForm = document.getElementById('admin-credentials-form');
+        const adminCredentialsMessage = document.getElementById('admin-credentials-message');
+        const adminConfirmPasswordWrap = document.getElementById('admin-confirm-password-wrap');
+        const adminPasswordHint = document.getElementById('admin-password-hint');
+        const adminLoginSubmit = document.getElementById('admin-login-submit');
+        document.getElementById('refresh-orders').addEventListener('click', loadOrders);
+        document.getElementById('refresh-customers').addEventListener('click', loadCustomers);
+        document.getElementById('refresh-reviews').addEventListener('click', loadReviews);
+        document.getElementById('refresh-report').addEventListener('click', loadReport);
+        document.getElementById('refresh-admin-payments').addEventListener('click', loadAdminPayments);
+        let adminSetupRequired = false;
+        let refreshTimer = null;
+        let ordersFetchInFlight = false;
+        let ordersController = null;
+        let adminSessionGeneration = 0;
+
+        document.querySelectorAll('#admin-navigation [data-panel]').forEach(button => {
+            button.addEventListener('click', () => {
+                document.querySelectorAll('.admin-section').forEach(section => section.classList.toggle('hidden', section.id !== button.dataset.panel));
+                document.querySelectorAll('#admin-navigation [data-panel]').forEach(item => item.classList.toggle('active', item === button));
+                if (button.dataset.panel === 'payment-history-section') loadAdminPayments();
+                if (button.dataset.panel === 'chat-section') window.TfsSupportChat?.show();
+                if (button.dataset.panel === 'advertisements-section') advertisements.load();
+                if (button.dataset.panel === 'couriers-section') window.BurgerAdminCouriers?.refresh?.();
+            });
+        });
+
+        adminPaymentSearch.addEventListener('submit', event => {
+            event.preventDefault();
+            loadAdminPayments();
+        });
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function showAdminLogin(message = '') {
+            ++adminSessionGeneration;
+            ordersController?.abort();
+            ordersController = null;
+            ordersFetchInFlight = false;
+            if (refreshTimer) clearInterval(refreshTimer);
+            refreshTimer = null;
+            const privateOrders = document.getElementById('orders-container');
+            if (privateOrders) {
+                privateOrders.replaceChildren();
+                delete privateOrders.dataset.loaded;
+            }
+            for (const id of [
+                'customers-container', 'reviews-container', 'products-container',
+                'report-summary', 'admin-payment-summary', 'admin-payment-providers',
+                'admin-payments-body'
+            ]) {
+                document.getElementById(id)?.replaceChildren();
+            }
+            window.TfsSupportChat?.stop();
+            advertisements.clear();
+            window.BurgerAdminOrderAlerts?.stop?.();
+            window.BurgerAdminAnalytics?.stop?.();
+            window.BurgerAdminPromos?.stop?.();
+            window.BurgerAdmin2FA?.stop?.();
+            window.BurgerKitchen?.stop?.();
+            window.BurgerAdminCash?.stop?.();
+            adminShell.classList.add('hidden');
+            window.BurgerAdminBackground?.stop?.();
+            window.BurgerAdminCouriers?.stop?.();
+            adminLogin.classList.remove('hidden');
+            adminLoginMessage.textContent = message;
+        }
+
+        function setAdminLoginMode(setupRequired) {
+            adminSetupRequired = setupRequired;
+            document.getElementById('admin-two-factor-login-wrap')?.classList.toggle('hidden',setupRequired);
+            adminLogin.querySelector('h1').textContent = setupRequired ? 'Танзими аввалини админ' : 'Воридшавии админ';
+            adminLogin.querySelector('p').textContent = setupRequired
+                ? 'Барои админ номи корбар ва пароли шахсии худро як бор эҷод кунед.'
+                : 'Барои идомаи кор номи корбар ва паролро ворид кунед.';
+            const password = adminLoginForm.elements.password;
+            const confirmPassword = adminLoginForm.elements.confirmPassword;
+            password.autocomplete = setupRequired ? 'new-password' : 'current-password';
+            password.minLength = setupRequired ? 12 : 0;
+            confirmPassword.required = setupRequired;
+            adminConfirmPasswordWrap.classList.toggle('hidden', !setupRequired);
+            adminPasswordHint.classList.toggle('hidden', !setupRequired);
+            adminLoginSubmit.textContent = setupRequired ? 'Эҷоди ҳисоби админ' : 'Ворид шудан';
+        }
+
+        function initializeAdminDashboard() {
+            adminLogin.classList.add('hidden');
+            adminShell.classList.remove('hidden');
+            window.TfsSupportChat?.start();
+            window.BurgerAdminOrderAlerts?.start?.();
+            window.BurgerAdminPromos?.start?.();
+            window.BurgerAdmin2FA?.start?.();
+            window.BurgerKitchen?.start?.();
+            window.BurgerAdminCash?.start?.();
+            loadOrders();
+            loadCustomers();
+            loadReviews();
+            loadReport();
+            window.BurgerAdminAnalytics?.start?.();
+            window.BurgerAdminBackground?.start?.();
+            window.BurgerAdminCouriers?.start?.();
+            loadProducts().catch(() => {
+                document.getElementById('products-container').innerHTML = '<p class="text-xs text-red-400">Маҳсулотҳо бор нашуданд. Серверро санҷед.</p>';
+            });
+            loadSocialSettings().catch(() => {
+                socialMessage.textContent = 'Танзимоти link-ҳо бор нашуданд.';
+                socialMessage.className = 'text-xs mt-3 min-h-4 text-red-400';
+            });
+            loadSiteSettings().catch(() => {
+                siteMessage.textContent = 'Танзимоти сайт бор нашуданд.';
+                siteMessage.className = 'text-xs mt-3 min-h-4 text-red-400';
+            });
+
+            if (!refreshTimer) {
+                refreshTimer = setInterval(() => {
+                    loadOrders();
+                    loadCustomers();
+                    loadReviews();
+                    loadReport();
+                }, 15000);
+            }
+        }
+
+        async function checkAdminSession() {
+            try {
+                const response = await fetch(`${API_BASE}/admin/me`, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+                if (!response.ok) {
+                    const status = await fetch(`${API_BASE}/admin/status`, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+                    if (!status.ok) throw new Error('Ҳолати танзими админ бор карда нашуд.');
+                    const result = await status.json();
+                    setAdminLoginMode(Boolean(result.setupRequired));
+                    showAdminLogin(response.status === 401 ? '' : 'Сервер муваққатан дастрас нест.');
+                    return;
+                }
+                initializeAdminDashboard();
+            } catch {
+                showAdminLogin('Ба сервер пайваст шудан имкон надорад.');
+            }
+        }
+
+        adminLoginForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            const submitButton = adminLoginForm.querySelector('button[type="submit"]');
+            submitButton.disabled = true;
+            adminLoginMessage.textContent = 'Санҷида истодаем...';
+            try {
+                const credentials = Object.fromEntries(new FormData(adminLoginForm));
+                const endpoint = adminSetupRequired ? `${API_BASE}/admin/setup` : `${API_BASE}/admin/login`;
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                    body: JSON.stringify(credentials)
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'Ворид шудан иҷро нашуд.');
+                adminLoginForm.reset();
+                initializeAdminDashboard();
+            } catch (error) {
+                adminLoginMessage.textContent = error.message.includes('fetch')
+                    ? 'Сервер дастрас нест.'
+                    : error.message;
+            } finally {
+                submitButton.disabled = false;
+            }
+        });
+
+        adminCredentialsOpen.addEventListener('click', () => {
+            adminCredentialsForm.reset();
+            adminCredentialsMessage.textContent = '';
+            adminCredentialsForm.elements.username.value = adminLoginForm.elements.username.value;
+            adminCredentialsModal.classList.remove('hidden');
+            adminCredentialsModal.classList.add('flex');
+            adminCredentialsModal.setAttribute('aria-hidden', 'false');
+        });
+
+        document.getElementById('admin-credentials-close').addEventListener('click', () => {
+            adminCredentialsModal.classList.add('hidden');
+            adminCredentialsModal.classList.remove('flex');
+            adminCredentialsModal.setAttribute('aria-hidden', 'true');
+        });
+
+        adminCredentialsForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            const submitButton = adminCredentialsForm.querySelector('button[type="submit"]');
+            submitButton.disabled = true;
+            adminCredentialsMessage.textContent = 'Маълумот нав мешавад...';
+            try {
+                const values = Object.fromEntries(new FormData(adminCredentialsForm));
+                const response = await fetch(`${API_BASE}/admin/credentials`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                    body: JSON.stringify(values)
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'Маълумот нав карда нашуд.');
+                adminLoginForm.elements.username.value = result.admin.username;
+                adminCredentialsModal.classList.add('hidden');
+                adminCredentialsModal.classList.remove('flex');
+                adminCredentialsModal.setAttribute('aria-hidden', 'true');
+                adminCredentialsForm.reset();
+                adminLoginMessage.textContent = 'Номи корбар ва парол иваз шуданд.';
+                adminLoginMessage.className = 'text-sm text-emerald-400 min-h-5';
+            } catch (error) {
+                adminCredentialsMessage.textContent = error.message.includes('fetch')
+                    ? 'Сервер дастрас нест.'
+                    : error.message;
+            } finally {
+                submitButton.disabled = false;
+            }
+        });
+
+        adminLogout.addEventListener('click', async () => {
+            try {
+                const response = await fetch(`${API_BASE}/admin/logout`, { method: 'POST', headers: { Accept: 'application/json' } });
+                if (!response.ok) throw new Error('Сеанс баста нашуд.');
+                if (refreshTimer) clearInterval(refreshTimer);
+                refreshTimer = null;
+                window.BurgerAdminAnalytics?.stop?.();
+                window.BurgerAdminBackground?.stop?.();
+                window.BurgerAdminCouriers?.stop?.();
+                showAdminLogin();
+            } catch (error) {
+                adminLoginMessage.textContent = error.message.includes('fetch')
+                    ? 'Сервер дастрас нест; аз панел хориҷ шудан имкон надорад.'
+                    : error.message;
+            }
+        });
+
+        function formatItems(items) {
+            if (!Array.isArray(items) || items.length === 0) {
+                return '<li class="text-xs text-slate-500">Маҳсулот нишон дода нашуд.</li>';
+            }
+
+            return items.map(item => `
+                <li class="flex justify-between text-xs text-slate-300 bg-slate-950/40 px-3 py-2 rounded-xl gap-3">
+                    <span>${escapeHtml(item.name || item.title || 'Маҳсулот')}</span>
+                    <span class="font-bold text-amber-400 whitespace-nowrap">${escapeHtml(item.price ?? 0)} сомонӣ</span>
+                </li>
+            `).join('');
+        }
+
+        async function loadSocialSettings() {
+            const response = await fetch(settingsApiUrl, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const result = await response.json();
+            Object.entries(result.social || {}).forEach(([name, value]) => {
+                const input = socialForm.elements[name];
+                if (input) input.value = value;
+            });
+        }
+
+        socialForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            const button = socialForm.querySelector('button[type="submit"]');
+            button.disabled = true;
+            socialMessage.textContent = 'Сабт шуда истодааст...';
+            socialMessage.className = 'text-xs mt-3 min-h-4 text-slate-400';
+
+            try {
+                const response = await fetch(`${settingsApiUrl}/social`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                    body: JSON.stringify(Object.fromEntries(new FormData(socialForm)))
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'Link-ҳо сабт нашуданд');
+                socialMessage.textContent = 'Link-ҳо сабт шуданд. Акнун icon-ҳои footer ва тугмаҳои тамос ҳамон URL-ҳоро мекушоянд.';
+                socialMessage.className = 'text-xs mt-3 min-h-4 text-emerald-400';
+            } catch (error) {
+                socialMessage.textContent = error.message.includes('fetch') ? 'Сервер фаъол нест.' : error.message;
+                socialMessage.className = 'text-xs mt-3 min-h-4 text-red-400';
+            } finally {
+                button.disabled = false;
+            }
+        });
+
+        function fillPayments(payments) {
+            ['alif', 'eskhata', 'dushanbe'].forEach(key => {
+                const payment = payments?.[key] || {};
+                paymentsForm.elements[`${key}.active`].checked = payment.active !== false;
+                paymentsForm.elements[`${key}.number`].value = payment.number || '';
+                paymentsForm.elements[`${key}.card`].value = payment.card || '';
+                paymentsForm.elements[`${key}.link`].value = payment.link || '';
+                paymentsForm.elements[`${key}.note`].value = payment.note || '';
+            });
+        }
+
+        paymentsForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            const payments = {};
+            ['alif', 'eskhata', 'dushanbe'].forEach(key => {
+                payments[key] = {
+                    active: paymentsForm.elements[`${key}.active`].checked,
+                    title: key === 'alif' ? 'Alif Pay' : key === 'eskhata' ? 'Eskhata Online' : 'Dushanbe City',
+                    number: paymentsForm.elements[`${key}.number`].value,
+                    card: paymentsForm.elements[`${key}.card`].value,
+                    link: paymentsForm.elements[`${key}.link`].value,
+                    note: paymentsForm.elements[`${key}.note`].value
+                };
+            });
+            try {
+                const response = await fetch(`${settingsApiUrl}/payments`, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payments) });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'Реквизитҳо сабт нашуданд');
+                paymentsMessage.textContent = 'Реквизитҳо сабт шуданд ва дар checkout нишон дода мешаванд.';
+                paymentsMessage.className = 'text-xs mt-3 min-h-4 text-emerald-400';
+            } catch (error) {
+                paymentsMessage.textContent = error.message;
+                paymentsMessage.className = 'text-xs mt-3 min-h-4 text-red-400';
+            }
+        });
+
+        async function loadSiteSettings() {
+            const generation = adminSessionGeneration;
+            const response = await fetch(settingsApiUrl, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const result = await response.json();
+            if (generation !== adminSessionGeneration || adminShell.classList.contains('hidden')) return;
+            const siteName = result.site?.siteName || '';
+            siteForm.elements.siteName.value = siteName;
+            if (siteName) document.title = `Панели Администратор - ${siteName}`;
+            siteForm.elements.logoUrl.value = result.site?.logoUrl || '';
+            const logoUrl = safeAdminExternalUrl(result.site?.logoUrl) || '/branding/tfs-customer.webp';
+            const adminLogo = document.getElementById('admin-site-logo');
+            const adminLogoFallback = document.getElementById('admin-site-logo-fallback');
+            if (logoUrl) {
+                adminLogo.src = logoUrl;
+                adminLogo.onerror = () => {
+                    adminLogo.removeAttribute('src');
+                    adminLogo.classList.add('hidden');
+                    adminLogoFallback.classList.remove('hidden');
+                };
+                adminLogo.classList.remove('hidden');
+                adminLogoFallback.classList.add('hidden');
+            } else {
+                adminLogo.removeAttribute('src');
+                adminLogo.classList.add('hidden');
+                adminLogoFallback.classList.remove('hidden');
+            }
+            fillPayments(result.payments || {});
+            deliveryForm.elements.fee.value = result.delivery?.fee ?? 0;
+            deliveryForm.elements.freeDeliveryThreshold.value = result.delivery?.freeDeliveryThreshold ?? '';
+            if (result.business?.hours && businessHoursForm) {
+                const hours=result.business.hours;
+                businessHoursForm.elements.enabled.checked=Boolean(hours.enabled);
+                businessHoursForm.elements.open.value=hours.open || '09:00';
+                businessHoursForm.elements.close.value=hours.close || '22:00';
+                businessHoursForm.querySelectorAll('[name="day"]').forEach(input=>{
+                    input.checked=Array.isArray(hours.days) && hours.days.includes(Number(input.value));
+                });
+                businessHoursMessage.textContent=result.business.isOpen?'Ҳоло қабули фармоиш фаъол аст.':'Ҳоло тарабхона баста аст.';
+            }
+            if (result.sale) {
+                saleForm.elements.title.value = result.sale.title || '';
+                saleForm.elements.badge.value = result.sale.badge || 'Аксия';
+                saleForm.elements.percent.value = result.sale.percent || 0;
+                saleForm.elements.description.value = result.sale.description || '';
+                saleForm.elements.active.checked = Boolean(result.sale.active);
+            }
+        }
+
+        function safeAdminExternalUrl(value) {
+            try {
+                const url = new URL(String(value || '').trim());
+                return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password ? url.href : '';
+            } catch {
+                return '';
+            }
+        }
+
+        saleForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            const button = saleForm.querySelector('button[type="submit"]');
+            button.disabled = true;
+            saleMessage.textContent = 'Сабт шуда истодааст...';
+            saleMessage.className = 'text-xs mt-3 min-h-4 text-slate-400';
+
+            try {
+                const formData = Object.fromEntries(new FormData(saleForm));
+                const response = await fetch(`${settingsApiUrl}/promo`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                    body: JSON.stringify({
+                        active: Boolean(formData.active),
+                        percent: Number(formData.percent || 0),
+                        title: formData.title || 'Аксияи махсус',
+                        description: formData.description || 'Фармоишҳои ин ҳафта бо арзиши махсус',
+                        badge: formData.badge || 'Аксия'
+                    })
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'Аксия сабт нашуд');
+                saleMessage.textContent = `Аксияи ${result.sale.percent}% фаъол шуд. Ба сайти муштарӣ низ ба худиҳо гузошта мешавад.`;
+                saleMessage.className = 'text-xs mt-3 min-h-4 text-emerald-400';
+            } catch (error) {
+                saleMessage.textContent = error.message.includes('fetch') ? 'Сервер фаъол нест.' : error.message;
+                saleMessage.className = 'text-xs mt-3 min-h-4 text-red-400';
+            } finally {
+                button.disabled = false;
+            }
+        });
+
+        siteForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            const button = siteForm.querySelector('button[type="submit"]');
+            button.disabled = true;
+            siteMessage.textContent = 'Сабт шуда истодааст...';
+            siteMessage.className = 'text-xs mt-3 min-h-4 text-slate-400';
+
+            try {
+                const response = await fetch(`${settingsApiUrl}/site`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                    body: JSON.stringify(Object.fromEntries(new FormData(siteForm)))
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'Танзимоти сайт сабт нашуд');
+                siteMessage.textContent = 'Номи сайт ва logo сабт шуданд. Сайти истифодабарандаро refresh кунед.';
+                siteMessage.className = 'text-xs mt-3 min-h-4 text-emerald-400';
+            } catch (error) {
+                siteMessage.textContent = error.message.includes('fetch') ? 'Сервер фаъол нест.' : error.message;
+                siteMessage.className = 'text-xs mt-3 min-h-4 text-red-400';
+            } finally {
+                button.disabled = false;
+            }
+        });
+
+        businessHoursForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            const button=businessHoursForm.querySelector('[type="submit"]');
+            const days=[...businessHoursForm.querySelectorAll('[name="day"]:checked')].map(input=>Number(input.value));
+            if (!days.length) {
+                businessHoursMessage.textContent='Ҳадди ақал як рӯзи кориро интихоб кунед.';
+                return;
+            }
+            button.disabled=true;
+            businessHoursMessage.textContent='Сабт шуда истодааст…';
+            try {
+                const response=await fetch('/api/settings/business-hours',{
+                    method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+                    body:JSON.stringify({
+                        enabled:businessHoursForm.elements.enabled.checked,
+                        open:businessHoursForm.elements.open.value,
+                        close:businessHoursForm.elements.close.value,days
+                    })
+                });
+                const result=await response.json();
+                if(!response.ok)throw Error(result.message||'Сабт нашуд.');
+                businessHoursMessage.textContent='Соатҳои корӣ сабт шуданд. '+(result.business.isOpen?'Фармоишҳо ҳоло қабул мешаванд.':'Қабули фармоиш ҳоло баста аст.');
+                businessHoursMessage.className='mt-3 text-xs text-emerald-400';
+            }catch(error){
+                businessHoursMessage.textContent=error.message;
+                businessHoursMessage.className='mt-3 text-xs text-red-400';
+            }finally{button.disabled=false;}
+        });
+
+        deliveryForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            const button = deliveryForm.querySelector('button[type="submit"]');
+            button.disabled = true;
+            deliveryMessage.textContent = 'Сабт шуда истодааст...';
+            deliveryMessage.className = 'text-xs mt-3 min-h-4 text-slate-400';
+
+            try {
+                const formData = Object.fromEntries(new FormData(deliveryForm));
+                const response = await fetch(`${settingsApiUrl}/delivery`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                    body: JSON.stringify({
+                        fee: Number(formData.fee),
+                        freeDeliveryThreshold: formData.freeDeliveryThreshold === ''
+                            ? null
+                            : Number(formData.freeDeliveryThreshold)
+                    })
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'Нархи расонидан сабт нашуд');
+                deliveryMessage.textContent = 'Танзимоти расонидан сабт шуд.';
+                deliveryMessage.className = 'text-xs mt-3 min-h-4 text-emerald-400';
+            } catch (error) {
+                deliveryMessage.textContent = error.message.includes('fetch') ? 'Сервер дастрас нест.' : error.message;
+                deliveryMessage.className = 'text-xs mt-3 min-h-4 text-red-400';
+            } finally {
+                button.disabled = false;
+            }
+        });
+
+        async function uploadProductImage(file) {
+            if (!file) return '';
+            if (!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type) || file.size>8*1024*1024)
+                throw new Error('Танҳо акси JPG, PNG, WebP ё GIF то 8 МБ қабул мешавад.');
+            const data=new FormData();
+            data.append('image',file);
+            const response=await fetch('/api/admin/products/image',{
+                method:'POST',body:data,headers:{Accept:'application/json'},credentials:'same-origin'
+            });
+            const result=await response.json().catch(()=>({}));
+            if (!response.ok||!result.url)throw new Error(result.message||'Акси маҳсулот бор нашуд.');
+            return result.url;
+        }
+        let adminProductsList = [];
+        const editProductModal = document.getElementById('edit-product-modal');
+        const editProductForm = document.getElementById('edit-product-form');
+        const editProductMessage = document.getElementById('edit-product-message');
+
+        function closeEditProductModal() {
+            if (!editProductModal) return;
+            editProductModal.classList.add('hidden');
+            editProductModal.classList.remove('flex');
+            editProductModal.setAttribute('aria-hidden', 'true');
+            if (editProductMessage) editProductMessage.textContent = '';
+        }
+
+        function openEditProductModal(productId) {
+            const product = adminProductsList.find(p => p.id === productId);
+            if (!product) return;
+
+            document.getElementById('edit-product-id').value = product.id;
+            document.getElementById('edit-product-name').value = product.name || '';
+            document.getElementById('edit-product-image').value = product.image || '';
+            document.getElementById('edit-product-image-file').value = '';
+            document.getElementById('edit-product-price').value = product.price ?? '';
+            document.getElementById('edit-product-category').value = product.category || 'burgers';
+            document.getElementById('edit-product-description').value = product.description || '';
+            document.getElementById('edit-product-tag').value = product.tag || '';
+            if (editProductMessage) editProductMessage.textContent = '';
+
+            editProductModal.classList.remove('hidden');
+            editProductModal.classList.add('flex');
+            editProductModal.setAttribute('aria-hidden', 'false');
+        }
+
+        document.getElementById('edit-product-close')?.addEventListener('click', closeEditProductModal);
+        document.getElementById('edit-product-cancel')?.addEventListener('click', closeEditProductModal);
+
+        editProductForm?.addEventListener('submit', async event => {
+            event.preventDefault();
+            const submitBtn = document.getElementById('edit-product-submit');
+            const productId = document.getElementById('edit-product-id').value;
+            if (!productId) return;
+
+            submitBtn.disabled = true;
+            editProductMessage.textContent = 'Сабт шуда истодааст...';
+            editProductMessage.className = 'text-xs mt-2 min-h-4 text-slate-400';
+
+            const payload = {
+                name: document.getElementById('edit-product-name').value.trim(),
+                image: document.getElementById('edit-product-image').value.trim(),
+                price: Number(document.getElementById('edit-product-price').value),
+                category: document.getElementById('edit-product-category').value,
+                description: document.getElementById('edit-product-description').value.trim(),
+                tag: document.getElementById('edit-product-tag').value.trim()
+            };
+
+            try {
+                const uploaded=await uploadProductImage(document.getElementById('edit-product-image-file').files[0]);
+                if(uploaded)payload.image=uploaded;
+                if(!payload.image)throw new Error('URL ё файли суратро интихоб кунед.');
+                const response = await fetch(`${productsApiUrl}/${encodeURIComponent(productId)}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'Маҳсулот таҳрир нашуд.');
+
+                closeEditProductModal();
+                productMessage.textContent = `Маҳсулоти «${result.product?.name || payload.name}» бомуваффақият нав карда шуд.`;
+                productMessage.className = 'text-xs mt-3 min-h-4 text-emerald-400';
+                await loadProducts();
+            } catch (error) {
+                editProductMessage.textContent = error.message || 'Хатогӣ ҳангоми сабт.';
+                editProductMessage.className = 'text-xs mt-2 min-h-4 text-red-400';
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+
+        async function loadProducts() {
+            const generation = adminSessionGeneration;
+            const response = await fetch(productsApiUrl, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const products = await response.json();
+            if (generation !== adminSessionGeneration || adminShell.classList.contains('hidden')) return;
+            adminProductsList = products;
+            document.getElementById('products-container').innerHTML = products.length
+                ? products.map(product => `
+                    <div data-product-card class="bg-slate-950/60 border border-slate-800 rounded-2xl overflow-hidden">
+                        <img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}" class="w-full h-32 object-cover">
+                        <div class="p-3">
+                            <p class="text-sm font-black text-white">${escapeHtml(product.name)}</p>
+                            <p class="text-amber-400 font-bold text-xs mt-1">${escapeHtml(product.price)} сомонӣ</p>
+                            <p class="text-xs mt-1 ${product.available === false ? 'text-red-300':'text-emerald-300'}">${product.available === false ? '● Муваққатан дастрас нест' : '● Дастрас аст'}</p>
+                            <div class="grid grid-cols-2 gap-2 mt-3">
+                                <button type="button" data-edit-product="${escapeHtml(product.id)}" class="rounded-xl border border-amber-500/40 px-2.5 py-1.5 text-xs font-black text-amber-300 hover:bg-amber-500/10 transition-colors"><i class="fa-solid fa-pen-to-square mr-1"></i>Таҳрир</button>
+                                <button type="button" data-delete-product="${escapeHtml(product.id)}" class="rounded-xl border border-red-500/40 px-2.5 py-1.5 text-xs font-black text-red-300 hover:bg-red-500/10 transition-colors"><i class="fa-solid fa-trash mr-1"></i>Удалить</button>
+                            </div>
+                            <button type="button" data-toggle-stock="${escapeHtml(product.id)}" class="w-full mt-3 rounded-xl border border-amber-500/30 px-3 py-2 text-xs font-bold text-amber-300 hover:bg-amber-500/10">
+                                ${product.available === false ? 'Фаъол кардан' : 'Муваққатан ғайрифаъол кардан'}
+                            </button>
+                        </div>
+                    </div>
+                `).join('')
+                : '<p class="text-xs text-slate-500">Ҳоло маҳсулоти иловашуда нест.</p>';
+            document.querySelectorAll('[data-toggle-stock]').forEach(button=>button.addEventListener('click', async()=>{
+                const product=adminProductsList.find(p=>String(p.id)===button.dataset.toggleStock);
+                if(!product)return;
+                button.disabled=true;
+                try {
+                    const response=await fetch(productsApiUrl+'/'+encodeURIComponent(product.id)+'/availability',{
+                        method:'PATCH',headers:{'Content-Type':'application/json',Accept:'application/json'},
+                        body:JSON.stringify({available:product.available===false})
+                    });
+                    const result=await response.json();
+                    if(!response.ok)throw Error(result.message||'Дастрасӣ нав нашуд.');
+                    await loadProducts();
+                }catch(error){alert(error.message);button.disabled=false;}
+            }));
+            document.querySelectorAll('[data-delete-product]').forEach(button => button.addEventListener('click', () => deleteProduct(button.dataset.deleteProduct, button)));
+            document.querySelectorAll('[data-edit-product]').forEach(button => button.addEventListener('click', () => openEditProductModal(button.dataset.editProduct)));
+        }
+
+        async function deleteProduct(productId, button) {
+            if (!window.confirm('Ин маҳсулотро нест мекунед?')) return;
+            button.disabled = true;
+            button.textContent = 'Нест карда истодааст...';
+            try {
+                const response = await fetch(`${productsApiUrl}/${encodeURIComponent(productId)}`, {
+                    method: 'DELETE',
+                    headers: { Accept: 'application/json' }
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'Маҳсулот нест карда нашуд.');
+                button.closest('[data-product-card]')?.remove();
+                productMessage.textContent = `Маҳсулоти «${result.product?.name || ''}» нест карда шуд.`;
+                productMessage.className = 'text-xs mt-3 min-h-4 text-emerald-400';
+                try {
+                    await loadProducts();
+                } catch (error) {
+                    productMessage.textContent = `Маҳсулот нест карда шуд, аммо рӯйхат нав нашуд: ${error.message}`;
+                    productMessage.className = 'text-xs mt-3 min-h-4 text-amber-400';
+                }
+            } catch (error) {
+                productMessage.textContent = error.message || 'Маҳсулот нест карда нашуд.';
+                productMessage.className = 'text-xs mt-3 min-h-4 text-red-400';
+                if (button.isConnected) {
+                    button.disabled = false;
+                    button.innerHTML = '<i class="fa-solid fa-trash mr-1"></i>Удалить';
+                }
+            }
+        }
+
+        productForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            const submitButton = productForm.querySelector('button[type="submit"]');
+            submitButton.disabled = true;
+            productMessage.textContent = 'Сабт шуда истодааст...';
+            productMessage.className = 'text-xs mt-3 min-h-4 text-slate-400';
+
+            try {
+                const data = Object.fromEntries(new FormData(productForm));
+                const uploaded=await uploadProductImage(document.getElementById('product-image-file').files[0]);
+                if(uploaded)data.image=uploaded;
+                if(!data.image)throw new Error('URL ё файли суратро интихоб кунед.');
+                const response = await fetch(productsApiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'Маҳсулот сабт нашуд');
+                productForm.reset();
+                document.getElementById('product-image-file').value='';
+                productMessage.textContent = 'Маҳсулот сабт шуд. Он дар барномаи Android ва вебсайти TFS пайдо мешавад.';
+                productMessage.className = 'text-xs mt-3 min-h-4 text-emerald-400';
+                await loadProducts();
+            } catch (error) {
+                productMessage.textContent = error.message.includes('fetch') ? 'Сервер фаъол нест.' : error.message;
+                productMessage.className = 'text-xs mt-3 min-h-4 text-red-400';
+            } finally {
+                submitButton.disabled = false;
+            }
+        });
+
+        async function loadCustomers() {
+            const generation = adminSessionGeneration;
+            try {
+                const response = await fetch(CUSTOMERS_API_URL, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const customers = await response.json();
+                if (generation !== adminSessionGeneration || adminShell.classList.contains('hidden')) return;
+                if (!Array.isArray(customers) || !customers.length) {
+                    customersContainer.innerHTML = '<p class="text-slate-400 text-xs col-span-full text-center py-10">Ҳоло ягон клиент сабт нашудааст.</p>';
+                    return;
+                }
+                customersContainer.innerHTML = customers.map(customer => `
+                    <div class="bg-slate-950/50 border border-slate-800 rounded-2xl p-4">
+                        <div class="flex items-center justify-between gap-3 mb-3">
+                            <span class="text-base font-black text-white">${escapeHtml(customer.name || 'Номаълум')}</span>
+                            <span class="px-2 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[10px] font-black uppercase">client</span>
+                        </div>
+                        <div class="space-y-2 text-xs text-slate-300">
+                            <p><i class="fa-solid fa-phone text-amber-400 mr-2"></i>${escapeHtml(customer.phone || '—')}</p>
+                            <p><i class="fa-solid fa-location-dot text-amber-400 mr-2"></i>${escapeHtml(customer.address || 'Ҷои зист дода нашудааст')}</p>
+                            <p><i class="fa-regular fa-calendar text-amber-400 mr-2"></i>${escapeHtml(customer.registeredAt ? new Date(customer.registeredAt).toLocaleString('tg-TJ') : '—')}</p>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                customersContainer.innerHTML = '<p class="text-xs text-red-400 col-span-full text-center py-10">Клиентҳо бор нашуданд.</p>';
+            }
+        }
+
+        async function loadReviews() {
+            const generation = adminSessionGeneration;
+            try {
+                const response = await fetch(REVIEWS_API_URL, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const reviews = await response.json();
+                if (generation !== adminSessionGeneration || adminShell.classList.contains('hidden')) return;
+                if (!Array.isArray(reviews) || !reviews.length) {
+                    reviewsContainer.innerHTML = '<p class="text-slate-400 text-xs col-span-full text-center py-10">Ҳоло ягон отзыв сабт нашудааст.</p>';
+                    return;
+                }
+                reviewsContainer.innerHTML = reviews.map(review => `
+                    <article class="bg-slate-950/50 border border-slate-800 rounded-2xl p-5">
+                        <div class="flex items-start justify-between gap-3 mb-3">
+                            <div><p class="font-black text-white">${escapeHtml(review.customer?.name || 'Клиент')}</p><p class="text-xs text-slate-400">${escapeHtml(review.customer?.phone || 'Телефон нест')}</p></div>
+                            <div class="text-amber-400 tracking-widest">${'★'.repeat(Number(review.rating || 0))}${'☆'.repeat(5 - Number(review.rating || 0))}</div>
+                        </div>
+                        <p class="text-sm text-slate-200 leading-relaxed">${escapeHtml(review.comment || 'Шарҳ гузошта нашудааст')}</p>
+                        <div class="mt-4 pt-3 border-t border-slate-800 flex justify-between gap-3 text-[10px] text-slate-500"><span>Заказ #${escapeHtml(review.orderNumber || '—')}</span><span>${escapeHtml(review.createdAt ? new Date(review.createdAt).toLocaleString('tg-TJ') : '—')}</span></div>
+                    </article>
+                `).join('');
+            } catch (error) {
+                reviewsContainer.innerHTML = '<p class="text-xs text-red-400 col-span-full text-center py-10">Отзывҳо бор нашуданд.</p>';
+            }
+        }
+
+        function paymentStatusLabel(status) {
+            return {
+                PAID: 'Пардохт шуд',
+                PENDING: 'Интизор',
+                FAILED: 'Ноком',
+                CANCELLED: 'Бекор шуд',
+                EXPIRED: 'Муҳлат гузаштааст',
+                REFUNDED: 'Баргардонида шуд'
+            }[String(status || '').toUpperCase()] || String(status || 'Номаълум');
+        }
+
+        async function loadAdminPayments() {
+            const generation = adminSessionGeneration;
+            adminPaymentMessage.textContent = 'Пардохтҳо бор шуда истодаанд...';
+            try {
+                const values = Object.fromEntries(new FormData(adminPaymentSearch));
+                const params = new URLSearchParams();
+                if (values.q) params.set('q', values.q.trim());
+                if (values.status && values.status !== 'ALL') params.set('status', values.status);
+                const response = await fetch(`${ADMIN_PAYMENTS_API_URL}?${params}`, {
+                    headers: { Accept: 'application/json' },
+                    cache: 'no-store'
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'Пардохтҳо бор нашуданд.');
+                if (generation !== adminSessionGeneration || adminShell.classList.contains('hidden')) return;
+
+                const summary = result.summary || {};
+                const cards = [
+                    ['Ҳама', summary.total, 'text-slate-200'],
+                    ['Пардохтшуда', summary.paid, 'text-emerald-400'],
+                    ['Интизор', summary.pending, 'text-amber-400'],
+                    ['Даромад', formatSomoni(summary.revenue), 'text-sky-400']
+                ];
+                adminPaymentSummary.innerHTML = cards.map(([label, value, color]) =>
+                    `<div class="rounded-2xl border border-slate-800 bg-slate-950/50 p-4"><p class="text-[10px] uppercase text-slate-500 font-bold">${label}</p><p class="mt-1 text-lg font-black ${color}">${escapeHtml(value)}</p></div>`
+                ).join('');
+                adminPaymentProviders.innerHTML = (result.providers || []).map(provider =>
+                    `<span class="rounded-xl border border-slate-700 bg-slate-950/50 px-3 py-2 text-xs text-slate-300">${escapeHtml(provider.provider || '—')}: ${provider.paid}/${provider.total} · ${escapeHtml(formatSomoni(provider.revenue))}</span>`
+                ).join('') || '<span class="text-xs text-slate-500">Ҳоло провайдери пардохт нест.</span>';
+                const payments = Array.isArray(result.payments) ? result.payments : [];
+                adminPaymentsBody.innerHTML = payments.length ? payments.map(payment => `
+                    <tr class="text-slate-300">
+                        <td class="p-3 font-bold text-amber-300">#${escapeHtml(payment.order_number || '—')}</td>
+                        <td class="p-3"><span class="font-bold text-white">${escapeHtml(payment.customer_name || 'Клиент')}</span><br><span class="text-[10px] text-slate-500">${escapeHtml(payment.customer_phone || '—')}</span></td>
+                        <td class="p-3">${escapeHtml(payment.provider || '—')}<br><span class="text-[10px] text-slate-500">${escapeHtml(payment.invoice_id || 'invoice нест')}</span></td>
+                        <td class="p-3 font-bold text-white">${escapeHtml(formatSomoni(payment.amount))}</td>
+                        <td class="p-3"><span class="rounded-lg bg-slate-800 px-2 py-1 text-[10px] font-bold text-amber-300">${escapeHtml(paymentStatusLabel(payment.status))}</span></td>
+                        <td class="p-3 text-[10px] text-slate-400">${escapeHtml(payment.created_at ? new Date(payment.created_at).toLocaleString('tg-TJ') : '—')}</td>
+                    </tr>
+                `).join('') : '<tr><td colspan="6" class="p-5 text-center text-slate-500">Пардохтҳо ёфт нашуданд.</td></tr>';
+                adminPaymentMessage.textContent = payments.length >= 100
+                    ? '100 натиҷаи охирин нишон дода шуд. Барои ҷустуҷӯи дақиқтар филтр истифода баред.'
+                    : `${payments.length} пардохт нишон дода шуд.`;
+            } catch (error) {
+                adminPaymentMessage.textContent = error.message.includes('fetch') ? 'Сервер дастрас нест.' : error.message;
+                adminPaymentMessage.className = 'mb-3 min-h-5 text-xs text-red-400';
+                adminPaymentsBody.innerHTML = '<tr><td colspan="6" class="p-5 text-center text-red-400">Пардохтҳо бор нашуданд.</td></tr>';
+            }
+        }
+
+        function formatSomoni(value) {
+            return `${Number(value || 0).toLocaleString('tg-TJ')} сомонӣ`;
+        }
+
+        function renderReport(report, availableDates) {
+            const cards = [
+                ['Даромади рӯз', formatSomoni(report.revenue), 'fa-money-bill-trend-up', 'text-emerald-400'],
+                ['Ҳамаи заказҳо', report.ordersCount, 'fa-receipt', 'text-amber-400'],
+                ['Фурӯши фаъол', report.validOrdersCount, 'fa-circle-check', 'text-sky-400'],
+                ['Миёнаи чек', formatSomoni(report.averageOrder), 'fa-calculator', 'text-violet-400'],
+                ['Клиентҳо', report.customersCount, 'fa-user-group', 'text-rose-400']
+            ];
+            reportSummary.innerHTML = cards.map(([label, value, icon, color]) => `<div class="rounded-2xl border border-slate-800 bg-slate-950/50 p-4"><i class="fa-solid ${icon} ${color}"></i><p class="text-[10px] uppercase text-slate-500 font-bold mt-3">${label}</p><p class="text-lg font-black text-white mt-1">${value}</p></div>`).join('');
+            reportDateLabel.textContent = report.date;
+            reportProducts.innerHTML = report.productsSold.length ? report.productsSold.map((product, index) => `<div class="flex items-center justify-between gap-3 rounded-xl bg-slate-900 px-3 py-2.5"><div class="flex items-center gap-3"><span class="w-6 h-6 rounded-lg bg-amber-500/15 text-amber-400 text-xs font-black flex items-center justify-center">${index + 1}</span><span class="text-xs font-bold text-slate-200">${escapeHtml(product.name)}</span></div><span class="text-xs font-black text-amber-400">${product.quantity} дона · ${formatSomoni(product.revenue)}</span></div>`).join('') : '<p class="text-xs text-slate-500">Дар ин рӯз фурӯш сабт нашудааст.</p>';
+            const statusEntries = Object.entries(report.statusCounts);
+            reportStatuses.innerHTML = statusEntries.length ? statusEntries.map(([status, count]) => `<div class="flex justify-between items-center text-xs"><span class="text-slate-300">${escapeHtml(status)}</span><span class="px-2 py-1 rounded-lg bg-slate-800 text-amber-300 font-black">${count}</span></div>`).join('') : '<p class="text-xs text-slate-500">Ҳоло заказ нест.</p>';
+            reportHistory.innerHTML = availableDates.length ? availableDates.map(date => `<button type="button" data-report-history="${date}" class="px-3 py-2 rounded-xl border border-slate-700 text-xs text-slate-300 hover:border-amber-500 hover:text-amber-300">${date}</button>`).join('') : '<span class="text-xs text-slate-500">Таърихи фурӯш ҳоло холӣ аст.</span>';
+            reportHistory.querySelectorAll('[data-report-history]').forEach(button => button.addEventListener('click', () => { reportDate.value = button.dataset.reportHistory; loadReport(); }));
+        }
+
+        async function loadReport() {
+            const generation = adminSessionGeneration;
+            const selectedDate = reportDate.value || new Date().toISOString().slice(0, 10);
+            reportDate.value = selectedDate;
+            try {
+                const response = await fetch(`${REPORTS_API_URL}?date=${encodeURIComponent(selectedDate)}`, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const result = await response.json();
+                if (generation !== adminSessionGeneration || adminShell.classList.contains('hidden')) return;
+                renderReport(result.report, result.availableDates || []);
+            } catch (error) {
+                reportSummary.innerHTML = '<p class="text-xs text-red-400 col-span-full">Ҳисобот бор нашуд. Серверро санҷед.</p>';
+            }
+        }
+
+        // Only transitions accepted by the server are selectable.
+        function adminStatusChoices(current) {
+            const choices={
+                'Нав':['Қабул шуд','Бекор шуд'],
+                'Қабул шуд':['Дар тайёркунӣ','Бекор шуд'],
+                'Дар тайёркунӣ':['Омода барои гирифтан','Бекор шуд'],
+                'Омода барои гирифтан':['Бекор шуд']
+            };
+            return [current,...(choices[current]||[])];
+        }
+
+        async function loadOrders() {
+            if (ordersFetchInFlight || adminShell.classList.contains('hidden')) return;
+            ordersFetchInFlight = true;
+            const controller = new AbortController();
+            ordersController = controller;
+            const generation = adminSessionGeneration;
+            const container = document.getElementById('orders-container');
+            if (!container.dataset.loaded) {
+                container.innerHTML = '<p class="text-slate-400 text-xs col-span-full text-center py-10">Боргузорӣ истодааст...</p>';
+            }
+
+            try {
+                const response = await fetch(ORDERS_API_URL, {
+                    headers: { Accept: 'application/json' },
+                    cache: 'no-store',
+                    signal: controller.signal
+                });
+
+                if (response.status === 401 || response.status === 403) {
+                    showAdminLogin('Сеанси админ ба охир расид. Аз нав ворид шавед.');
+                    return;
+                }
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const allOrders = await response.json();
+                if (!Array.isArray(allOrders)) throw new Error('Формати ҷавоби сервер нодуруст аст');
+                if (controller.signal.aborted || generation !== adminSessionGeneration ||
+                    adminShell.classList.contains('hidden')) return;
+                window.BurgerAdminOrderAlerts?.consume?.(allOrders);
+                container.dataset.loaded = 'true';
+                const activeOrders = allOrders.filter(order => !order.archivedAt);
+                const orders = (window.BurgerAdminAnalytics?.filterOrders?.(activeOrders) || activeOrders)
+                    .slice().sort((a,b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0));
+
+                if (orders.length === 0) {
+                    container.innerHTML = `
+                        <div class="col-span-full text-center py-16 bg-slate-900/50 rounded-3xl border border-slate-800/80">
+                            <i class="fa-solid fa-box-open text-4xl text-slate-600 mb-3"></i>
+                            <p class="text-slate-400 text-sm font-bold">Ҳоло ягон супориши нав нест.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = orders.map(order => `
+                    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4 shadow-xl">
+                        <div class="flex justify-between items-center">
+                            <span class="text-amber-400 font-black text-sm">Фармоиш №${escapeHtml(String(order.orderNumber || String(order.id || 'номаълум').slice(0,8)))}</span>
+                                <select data-order-status="${escapeHtml(order.id)}" ${adminStatusChoices(order.status || 'Нав').length === 1 || order.received ? 'disabled' : ''} aria-label="Тағйири ҳолати фармоиш" class="text-[10px] uppercase bg-slate-800 text-emerald-400 px-2 py-1 rounded-lg font-extrabold border border-slate-700 outline-none">
+                                    ${adminStatusChoices(order.status || 'Нав').map(status => `<option value="${escapeHtml(status)}" ${status === (order.status || 'Нав') ? 'selected' : ''}>${escapeHtml(status)}</option>`).join('')}
+                                </select>
+                        </div>
+                        
+                        ${order.status === 'Нав' ? `<button data-accept-order="${escapeHtml(order.id)}" class="w-full rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-black text-slate-950 hover:bg-emerald-400"><i class="fa-solid fa-check mr-2"></i>Қабул кардам</button>` : ''}
+                        ${order.status === 'Омода барои гирифтан' && !order.received
+                          ? `<button type="button" data-dispatch-order="${escapeHtml(order.id)}" class="courier-send-on-order">
+                            <i class="fa-solid fa-motorcycle mr-2"></i>Ба доставчик фиристодан
+                          </button>`
+                          : ''}
+                        ${order.status === 'Дар роҳ'
+                          ? `<p class="courier-send-info"><i class="fa-solid fa-motorcycle mr-1"></i>Фармоиш дар роҳ аст</p>`
+                          : ''}
+                        <div class="text-xs text-slate-400 space-y-1">
+                            <p><i class="fa-regular fa-clock mr-1 text-amber-500"></i> Вақт: <span class="text-slate-200 font-bold">${escapeHtml(order.time || order.orderTime || 'Номаълум')}</span></p>
+                            ${order.customer ? `<p><i class="fa-solid fa-user mr-1 text-amber-500"></i> Мизоҷ: <span class="text-slate-200 font-bold">${escapeHtml(order.customer.name || order.customerId || 'Номаълум')}</span></p>` : ''}
+                            ${order.customer ? `<p><i class="fa-solid fa-phone mr-1 text-amber-500"></i> Телефон: <span class="text-slate-200 font-bold">${escapeHtml(order.customer.phone || 'Номаълум')}</span></p>` : ''}
+                            ${order.customer ? `<p><i class="fa-solid fa-location-dot mr-1 text-amber-500"></i> Суроға: <span class="text-slate-200 font-bold">${escapeHtml(order.customer.address || 'Номаълум')}</span></p>` : ''}
+                            ${order.deliveryLocation && Number.isFinite(Number(order.deliveryLocation.latitude)) && Number.isFinite(Number(order.deliveryLocation.longitude))
+                                ? `<a href="https://www.google.com/maps?q=${Number(order.deliveryLocation.latitude).toFixed(6)},${Number(order.deliveryLocation.longitude).toFixed(6)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-lg border border-amber-600/50 bg-amber-600/15 px-3 py-2 text-amber-300 font-bold"><i class="fa-solid fa-map-location-dot"></i> Харитаи ҷойгиршавӣ барои курьер</a>`
+                                : ''}
+                            <p><i class="fa-solid fa-credit-card mr-1 text-amber-500"></i> Пардохт: <span class="text-slate-200 font-bold">${escapeHtml(order.paymentMethod || 'Номуайян')}</span> · <span class="text-amber-300">${escapeHtml(order.paymentStatus || 'Интизори тасдиқ')}</span></p>
+                            ${order.status === 'Бекор шуд' ? `<p class="text-red-300"><i class="fa-solid fa-circle-xmark mr-1"></i> Сабаби бекоркунӣ: ${escapeHtml(order.cancellationReason || 'Сабаб нишон дода нашудааст')}</p>` : ''}
+                        </div>
+
+                        <div class="border-t border-slate-800 pt-3 space-y-2">
+                            <p class="text-xs font-extrabold uppercase text-slate-300">Маҳсулотҳои интихобшуда:</p>
+                            <ul class="space-y-1.5">
+                                ${formatItems(order.items)}
+                            </ul>
+                        </div>
+
+                        <div class="border-t border-slate-800 pt-3 flex justify-between items-center font-black">
+                            <span class="text-xs text-slate-400 uppercase">Ҷамъулҷамъ:</span>
+                            <span class="text-amber-400 text-base">${escapeHtml(order.totalPrice ?? order.total ?? 0)} сомонӣ</span>
+                        </div>
+                    </div>
+                `).join('');
+                container.querySelectorAll('[data-order-status]').forEach(select => {
+                    select.addEventListener('change', () => updateOrderStatus(select.dataset.orderStatus, select.value, select));
+                });
+                container.querySelectorAll('[data-accept-order]').forEach(button => {
+                    button.addEventListener('click', () => acceptOrder(button.dataset.acceptOrder));
+                });
+                container.querySelectorAll('[data-dispatch-order]').forEach(button => {
+                    button.addEventListener('click', () =>
+                        window.BurgerAdminCouriers?.openDispatch?.(button.dataset.dispatchOrder));
+                });
+
+            } catch (error) {
+                if (controller.signal.aborted || generation !== adminSessionGeneration) return;
+                console.error('Хатогӣ:', error);
+                if (!container.dataset.loaded) {
+                    container.innerHTML = '<p class="text-red-400 text-xs col-span-full text-center py-10">Хатогӣ дар пайвастшавӣ ба сервер! Боварӣ ҳосил кунед, ки server.js кор карда истодааст.</p>';
+                }
+            } finally {
+                if (ordersController === controller) {
+                    ordersFetchInFlight = false;
+                    ordersController = null;
+                }
+            }
+        }
+
+        async function updateOrderStatus(orderId, status, select) {
+            select.disabled = true;
+            try {
+                const response = await fetch(`${ORDERS_API_URL}/${encodeURIComponent(orderId)}/status`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                    body: JSON.stringify({ status })
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'Status навсозӣ нашуд');
+                select.classList.remove('text-red-400');
+                select.classList.add('text-emerald-400');
+                loadOrders();
+            } catch (error) {
+                select.classList.remove('text-emerald-400');
+                select.classList.add('text-red-400');
+                console.error('Status навсозӣ нашуд:', error);
+                alert(error.message || 'Ҳолати фармоиш тағйир дода нашуд.');
+                loadOrders();
+            } finally {
+                select.disabled = false;
+            }
+        }
+
+        async function acceptOrder(orderId) {
+            const response = await fetch(`${ORDERS_API_URL}/${encodeURIComponent(orderId)}/accept`, { method: 'PATCH', headers: { Accept: 'application/json' } });
+            const result = await response.json();
+            if (!response.ok) return alert(result.message || 'Фармоиш қабул нашуд');
+            loadOrders();
+        }
+
+        checkAdminSession();
+    </script>
+</body>
+</html>

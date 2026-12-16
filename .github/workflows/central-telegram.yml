@@ -1,0 +1,38 @@
+name: TFS Telegram integration
+on:
+  push:
+    branches: [feat/shared-telegram-verification]
+  pull_request:
+    branches: [main]
+    paths: ['mobile-auth.js','customer-telegram-link.js','verify-gateway-client.js','server.js','capacitor-app/**','tests/central-telegram.cjs']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: fixture
+          POSTGRES_PASSWORD: disposable_fixture_only
+          POSTGRES_DB: verify_tfs_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fixture -d verify_tfs_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - run: node --check server.js && node --check mobile-auth.js && node --check customer-telegram-link.js && node --check verify-gateway-client.js
+      - run: node --test tests/central-telegram.cjs
+        env:
+          VERIFY_TFS_TEST_DATABASE_URL: postgresql://fixture:disposable_fixture_only@127.0.0.1:5432/verify_tfs_test
+      - run: npm test
+      - run: npm ci --no-audit --no-fund && npm run build
+        working-directory: capacitor-app

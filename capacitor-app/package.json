@@ -1,0 +1,38 @@
+{
+  "name": "burger-capacitor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview",
+    "android:init": "npm run build && npx cap add android && node scripts/configure-android.mjs",
+    "android:sync": "npm run build && npx cap sync android && node scripts/configure-android.mjs",
+    "android:firebase": "node scripts/configure-firebase.mjs",
+    "android:open": "npx cap open android",
+    "test:e2e": "node tests/customer-e2e.cjs",
+    "format:check": "prettier --check src/customer-app.jsx src/components/*.jsx src/hooks/*.js src/main.js src/premium.css tests/customer-e2e.cjs vite.config.js index.html"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@aparajita/capacitor-secure-storage": "^8.0.1",
+    "@capacitor/android": "^8.0.1",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.0.1",
+    "@capacitor/preferences": "^8.0.1",
+    "@capacitor/push-notifications": "^8.1.3",
+    "leaflet": "^1.9.4",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.1",
+    "@playwright/test": "^1.64.1",
+    "prettier": "^3.9.10",
+    "vite": "^7.1.0"
+  }
+}
